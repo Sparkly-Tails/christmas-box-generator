@@ -17,6 +17,8 @@ test('drawReel draws an out of stock tile for an empty reel and three copies oth
   assert.equal(reelParts.reelElement.querySelector('[data-reel-strip]').textContent, 'Out of stock')
   drawReel({ ...reelParts, reelItems: [{ title: 'Mouse', imageUrl: 'm.jpg', regularPrice: 14, boxPrice: 12 }] })
   assert.equal(reelParts.reelElement.querySelectorAll('[data-reel-strip] > div').length, 3)
+  // jsdom has no layout (clientHeight 0), so the 172px fallback applies; in a browser it is the window's inner height.
+  for (const tileNode of reelParts.reelElement.querySelectorAll('[data-reel-strip] > div')) assert.equal(tileNode.style.height, '172px')
   assert.equal(reelParts.reelElement.querySelector('[data-tile-box]').textContent, '£12.00')
   assert.equal(reelParts.reelElement.querySelector('[data-reel-title]').textContent, 'Mouse')
 })
