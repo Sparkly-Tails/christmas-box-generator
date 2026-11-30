@@ -22,8 +22,13 @@ function paintChoiceButton(choiceButton, boxState) {
   choiceButton.classList.add(...(isActive ? ACTIVE_CLASSES : INACTIVE_CLASSES))
 }
 
+/** The reel window's inner height: every tile is set to it, and the strip moves by it, so they can never drift apart. */
+function readFrameHeight(stripElement) {
+  return stripElement.parentElement.clientHeight || 172
+}
+
 function positionStrip(stripElement, placement) {
-  const frameHeight = stripElement.parentElement.clientHeight || 172
+  const frameHeight = readFrameHeight(stripElement)
   stripElement.style.transition = placement.durationMs ? `transform ${placement.durationMs}ms ${SPIN_EASING}` : 'none'
   stripElement.style.transform = `translateY(-${placement.frameIndex * frameHeight}px)`
 }
@@ -53,6 +58,8 @@ function drawReel(reelParts) {
     return positionStrip(stripElement, { frameIndex: 0, durationMs: 0 })
   }
   const tiles = [0, 1, 2].flatMap(() => reelParts.reelItems.map((boxItem) => buildTile({ tileTemplate: reelParts.tileTemplate, boxItem, formatPounds: reelParts.formatPounds })))
+  const frameHeight = readFrameHeight(stripElement)
+  tiles.forEach((tileNode) => { tileNode.style.height = `${frameHeight}px` })
   stripElement.replaceChildren(...tiles)
   titleElement.textContent = readItemTitle(reelParts.reelItems[reelParts.currentIndex])
   positionStrip(stripElement, { frameIndex: reelParts.reelItems.length + reelParts.currentIndex, durationMs: 0 })

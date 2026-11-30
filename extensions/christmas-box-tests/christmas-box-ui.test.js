@@ -29,6 +29,7 @@ async function mountWith(items, postedBodies = [], openedCarts = []) {
     fetchJson: async () => ({ variants: [] }),
     postCart: async (cartBody) => { postedBodies.push(cartBody); return {} },
     openCart: () => openedCarts.push('/cart'),
+    onResize: () => {},
     randomNumber: () => 0.5, setTimer: (timerCallback) => timerCallback(), makeId: () => 'box-1',
   })
   return rootElement

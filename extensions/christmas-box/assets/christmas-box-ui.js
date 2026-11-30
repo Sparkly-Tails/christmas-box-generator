@@ -85,6 +85,8 @@ function mountChristmasBox(mountParts) {
   rootElement.querySelector('[data-generate]').addEventListener('click', spinReels)
   reelElements.forEach((reelElement, reelIndex) => reelElement.querySelectorAll('[data-nudge]').forEach((nudgeButton) => nudgeButton.addEventListener('click', () => nudgeReel(reelIndex, Number(nudgeButton.dataset.nudge)))))
   addCartButton.addEventListener('click', addBoxToCart)
+  // The reel window is shorter on mobile: redraw so tile heights follow it when the viewport changes.
+  mountParts.onResize(paintAll)
   paintAll()
 
   // Live stock and regular prices for Shopify items, then repaint; a failed lookup keeps the published values.
@@ -106,6 +108,7 @@ function mountEveryBox(browserParts) {
     fetchJson: (requestUrl) => browserParts.fetchFunction(requestUrl).then((fetchResponse) => fetchResponse.json()),
     postCart: (cartBody) => browserParts.fetchFunction('/cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cartBody) }).then((fetchResponse) => (fetchResponse.ok ? fetchResponse.json() : Promise.reject(new Error(String(fetchResponse.status))))),
     openCart: browserParts.openCart,
+    onResize: browserParts.onResize,
     randomNumber: browserParts.randomNumber,
     setTimer: browserParts.setTimer,
     makeId: browserParts.makeId,
@@ -115,5 +118,5 @@ function mountEveryBox(browserParts) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { mountChristmasBox }
 } else {
-  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), makeId: () => crypto.randomUUID(), openCart: () => window.location.assign('/cart') })
+  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), makeId: () => crypto.randomUUID(), openCart: () => window.location.assign('/cart'), onResize: (resizeCallback) => window.addEventListener('resize', resizeCallback) })
 }
