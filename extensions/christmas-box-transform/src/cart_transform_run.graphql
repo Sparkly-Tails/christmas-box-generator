@@ -1,0 +1,19 @@
+query CartTransformRunInput {
+  cart {
+    lines {
+      id
+      pickOne: attribute(key: "_pick_1") { value }
+      pickTwo: attribute(key: "_pick_2") { value }
+      pickThree: attribute(key: "_pick_3") { value }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          product {
+            boxConfig: metafield(namespace: "$app", key: "box_config") { jsonValue }
+          }
+        }
+      }
+    }
+  }
+}
