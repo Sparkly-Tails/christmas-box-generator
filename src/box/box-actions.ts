@@ -4,6 +4,7 @@ import { ensureBoxProducts, readBoxSetup, type BoxSetup } from '@/box/box-setup'
 import { listBoxItems, deleteBoxItem } from '@/box/box-items'
 import { listCustomItems } from '@/box/custom-items'
 import { publishBoxConfig } from '@/box/publish-box-config'
+import { runOneTimeSetup } from '@/box/one-time-setup'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
 import { revalidatePath } from 'next/cache'
@@ -20,6 +21,7 @@ export async function setUpBoxAction(formData: FormData): Promise<void> {
   const weightText = String(formData.get('boxWeightGrams') ?? '')
   const setupErrors = await validateSetupForm(boxSku, weightText)
   if (setupErrors.length > 0) throw new Error(setupErrors.join('. '))
+  await runOneTimeSetup({ runQuery: shopifyQuery as RunQuery })
   await ensureBoxProducts({ runQuery: shopifyQuery as RunQuery, boxSku: boxSku.trim(), boxWeightGrams: Number(weightText) })
   revalidatePath('/')
 }

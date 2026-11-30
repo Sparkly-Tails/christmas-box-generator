@@ -1,29 +1,39 @@
+import { getAccessToken } from '@/lib/getAccessToken'
+import { deleteShopSessions } from '@/lib/sessions'
+import { getRequestShop } from '@/lib/requestShop'
+
 const SHOPIFY_API_VERSION = '2025-10'
 
-function apiUrl(): string {
-  const shop = process.env.SHOPIFY_SHOP
-  if (!shop) throw new Error('SHOPIFY_SHOP is not set')
+function apiUrl(shop: string): string {
   return `https://${shop}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`
 }
 
-function accessToken(): string {
-  const token = process.env.SHOPIFY_ACCESS_TOKEN
-  if (!token) throw new Error('SHOPIFY_ACCESS_TOKEN is not set')
-  return token
+function postQuery(url: string, token: string, query: string, variables?: Record<string, unknown>): Promise<Response> {
+  return fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Access-Token': token,
+    },
+    body: JSON.stringify({ query, variables }),
+  })
 }
 
 export async function shopifyQuery<T>(
   query: string,
   variables?: Record<string, unknown>,
+  explicitShop?: string,
 ): Promise<T> {
-  const res = await fetch(apiUrl(), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Shopify-Access-Token': accessToken(),
-    },
-    body: JSON.stringify({ query, variables }),
-  })
+  const shop = await getRequestShop(explicitShop)
+  const url = apiUrl(shop)
+  let res = await postQuery(url, await getAccessToken(shop), query, variables)
+
+  // Shopify refused the stored token (revoked, for example after a late uninstall webhook): drop it so the
+  // next token comes from the request's ID token, and retry once.
+  if (res.status === 401) {
+    await deleteShopSessions(shop)
+    res = await postQuery(url, await getAccessToken(shop), query, variables)
+  }
 
   let json: { data?: T; errors?: unknown }
   try {
