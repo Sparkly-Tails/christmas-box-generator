@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The form design tokens from the discounts app (dev): imported so Tailwind generates the form-* utilities and sizes .form-icon. */
+@import "../form/form.css";
 
 :root {
   --background: oklch(99% 0.003 145);
