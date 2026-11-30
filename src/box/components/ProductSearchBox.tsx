@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { searchProductsAction } from '@/actions/productSearchAction'
-import { listVariantsAction } from '@/box/box-actions'
+import { listVariantsAction, searchBoxProductsAction } from '@/box/box-actions'
 import type { ProductSearchResult, ProductVariantOption } from '@/lib/products'
 
 /** Search the shop's products, then pick one variant; the chosen variant ID goes in the hidden `variantId` field. */
@@ -23,7 +22,7 @@ export default function ProductSearchBox({ initialLabel }: { initialLabel: strin
       <input type="hidden" name="variantId" value={chosenVariant.variantId} />
       <p className="text-sm">Product: <strong>{chosenVariant.label || 'none chosen yet'}</strong></p>
       <input type="search" placeholder="Search Shopify products" className="block w-full border rounded px-2 py-1"
-        onChange={async (changeEvent) => setSearchResults(await searchProductsAction(changeEvent.target.value))} />
+        onChange={async (changeEvent) => setSearchResults(await searchBoxProductsAction(changeEvent.target.value))} />
       <ul className="border rounded divide-y empty:hidden">
         {searchResults.map((product) => (
           <li key={product.id}><button type="button" className="w-full text-left px-2 py-1 hover:bg-line" onClick={() => chooseProduct(product)}>{product.title}</button></li>
