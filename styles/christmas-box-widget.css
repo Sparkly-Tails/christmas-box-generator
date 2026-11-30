@@ -2,9 +2,9 @@
    no preflight, so the store's own theme styles are left alone. Tokens are the approved mockup's (code.html). */
 @import "tailwindcss/theme" layer(theme) source(none);
 @import "tailwindcss/utilities" layer(utilities) source(none);
-@source "../blocks/christmas-box.liquid";
-@source "../assets/christmas-box-ui.js";
-@source "../assets/christmas-box-view.js";
+@source "../extensions/christmas-box/blocks/christmas-box.liquid";
+@source "../extensions/christmas-box/assets/christmas-box-ui.js";
+@source "../extensions/christmas-box/assets/christmas-box-view.js";
 
 @theme {
   --font-display: Lora, Georgia, serif;
