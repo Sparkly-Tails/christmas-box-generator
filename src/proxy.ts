@@ -24,7 +24,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
-  if (pathname.startsWith('/api/auth/')) {
+  // Webhooks are verified by their own HMAC in the route handler.
+  if (pathname.startsWith('/api/auth/') || pathname.startsWith('/api/webhooks/')) {
     return NextResponse.next()
   }
 
