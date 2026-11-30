@@ -1,7 +1,8 @@
 // Drawing helpers for the Christmas Box block: choice buttons, reel strips and tiles. No state, no events.
 const SPIN_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)'
-const ACTIVE_CLASSES = ['bg-olive', 'text-ivory']
-const INACTIVE_CLASSES = ['text-ink', 'hover:text-olive']
+// Tailwind utilities carry the cbx: prefix so the store theme's own class names (.grid, .hidden...) never collide.
+const ACTIVE_CLASSES = ['cbx:bg-olive', 'cbx:text-ivory']
+const INACTIVE_CLASSES = ['cbx:text-ink', 'cbx:hover:text-olive']
 const CHOICE_LABELS = { cats: 'Cats', dogs: 'Dogs', small: 'Small', regular: 'Regular', adult: 'Adult' }
 const DEFAULT_FEEDBACK = 'Includes 3 hand-picked natural pet gifts'
 
@@ -27,11 +28,16 @@ function positionStrip(stripElement, placement) {
   stripElement.style.transform = `translateY(-${placement.frameIndex * frameHeight}px)`
 }
 
+/** Shopify names single-variant items "Product - Default Title"; the reels show the product name only. */
+function readItemTitle(boxItem) {
+  return boxItem.title.replace(/ - Default Title$/, '')
+}
+
 function buildTile(tileParts) {
   const tileNode = tileParts.tileTemplate.content.firstElementChild.cloneNode(true)
   const tileImage = tileNode.querySelector('[data-tile-image]')
   tileImage.src = tileParts.boxItem.imageUrl
-  tileImage.alt = tileParts.boxItem.title
+  tileImage.alt = readItemTitle(tileParts.boxItem)
   tileNode.querySelector('[data-tile-regular]').textContent = tileParts.formatPounds(tileParts.boxItem.regularPrice)
   tileNode.querySelector('[data-tile-box]').textContent = tileParts.formatPounds(tileParts.boxItem.boxPrice)
   return tileNode
@@ -48,11 +54,11 @@ function drawReel(reelParts) {
   }
   const tiles = [0, 1, 2].flatMap(() => reelParts.reelItems.map((boxItem) => buildTile({ tileTemplate: reelParts.tileTemplate, boxItem, formatPounds: reelParts.formatPounds })))
   stripElement.replaceChildren(...tiles)
-  titleElement.textContent = reelParts.reelItems[reelParts.currentIndex].title
+  titleElement.textContent = readItemTitle(reelParts.reelItems[reelParts.currentIndex])
   positionStrip(stripElement, { frameIndex: reelParts.reelItems.length + reelParts.currentIndex, durationMs: 0 })
 }
 
-const christmasBoxView = { readYoungLabel, describeChoice, paintChoiceButton, positionStrip, drawReel, DEFAULT_FEEDBACK }
+const christmasBoxView = { readItemTitle, readYoungLabel, describeChoice, paintChoiceButton, positionStrip, drawReel, DEFAULT_FEEDBACK }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = christmasBoxView

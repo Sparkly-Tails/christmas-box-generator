@@ -2,7 +2,7 @@
 // Everything outside the block (fetch, timers, random numbers, ids, the logic) is passed in to mountChristmasBox.
 function mountChristmasBox(mountParts) {
   const { rootElement, logic, view } = mountParts
-  const { readYoungLabel, describeChoice, paintChoiceButton, positionStrip, drawReel, DEFAULT_FEEDBACK } = view
+  const { readItemTitle, readYoungLabel, describeChoice, paintChoiceButton, positionStrip, drawReel, DEFAULT_FEEDBACK } = view
   const boxConfig = JSON.parse(mountParts.configJson || 'null') || { boxVariantId: '', items: [] }
   const boxState = { petType: 'cats', sizeGroup: 'small', ageGroup: 'young', indexes: [0, 0, 0], items: boxConfig.items, soldOutIds: [], isBusy: false }
   const reelElements = [...rootElement.querySelectorAll('[data-reel]')]
@@ -17,7 +17,8 @@ function mountChristmasBox(mountParts) {
     const picks = pickedItems()
     const isComplete = picks.length === reelElements.length
     addCartButton.disabled = !isComplete
-    rootElement.querySelector('[data-add-cart-label]').textContent = isComplete ? `Add To Cart — ${logic.formatPounds(logic.sumBoxPrices(picks))}` : 'Add To Cart'
+    // The bundle total is always shown; the button stays disabled until all three reels have a product.
+    rootElement.querySelector('[data-add-cart-label]').textContent = `Add To Cart — ${logic.formatPounds(logic.sumBoxPrices(picks))}`
   }
 
   function paintAll() {
@@ -36,7 +37,7 @@ function mountChristmasBox(mountParts) {
     boxState.indexes[reelIndex] = moveParts.nextIndex
     mountParts.setTimer(() => {
       positionStrip(stripElement, { frameIndex: reelItems.length + moveParts.nextIndex, durationMs: 0 })
-      reelElements[reelIndex].querySelector('[data-reel-title]').textContent = reelItems[moveParts.nextIndex].title
+      reelElements[reelIndex].querySelector('[data-reel-title]').textContent = readItemTitle(reelItems[moveParts.nextIndex])
       paintTotals()
     }, moveParts.durationMs + 20)
   }
@@ -65,7 +66,7 @@ function mountChristmasBox(mountParts) {
     const cartBody = logic.buildCartAddBody({ boxVariantId: boxConfig.boxVariantId, pickedIds: picks.map((pickedItem) => pickedItem.itemId), boxId: mountParts.makeId() })
     try {
       await mountParts.postCart(cartBody)
-      feedbackElement.textContent = `Added ${describeChoice(boxState)} Box (${picks.map((pickedItem) => pickedItem.title).join(', ')})!`
+      feedbackElement.textContent = `Added ${describeChoice(boxState)} Box (${picks.map(readItemTitle).join(', ')})!`
     } catch {
       feedbackElement.textContent = 'Sorry, the box could not be added. Please try again.'
     }
