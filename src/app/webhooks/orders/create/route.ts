@@ -14,7 +14,9 @@ export async function POST(req: NextRequest) {
   const isSigned = await verifyWebhookHmac({ rawBody, hmacHeader: req.headers.get('x-shopify-hmac-sha256') ?? '', secret: process.env.SHOPIFY_API_SECRET_KEY ?? '' })
   if (!isSigned) return new NextResponse('Invalid HMAC', { status: 401 })
 
-  const runQuery = shopifyQuery as RunQuery
+  // Webhooks carry no ID token: the shop comes from Shopify's signed header and is passed to every query.
+  const shopDomain = req.headers.get('x-shopify-shop-domain') ?? ''
+  const runQuery = ((queryText: string, queryVariables?: Record<string, unknown>) => shopifyQuery(queryText, queryVariables, shopDomain)) as RunQuery
   const orderPayload = JSON.parse(rawBody) as OrderPayload
   const boxSetup = await readBoxSetup({ runQuery })
   await applyOrderStock({

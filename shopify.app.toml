@@ -8,15 +8,16 @@ embedded = true
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "read_metaobjects,read_orders,read_products,read_publications,write_cart_transforms,write_files,write_metaobjects,write_orders,write_products,write_publications"
-use_legacy_install_flow = true
 
 [webhooks]
 api_version = "2026-10"
-# orders/create is registered per shop by scripts/register-order-webhook.mjs:
-# app-specific webhooks are not allowed with use_legacy_install_flow.
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/create" ]
+  uri = "/webhooks/orders/create"
 
 [auth]
-redirect_urls = [ "https://christmas-box-generator.vercel.app/api/auth/callback" ]
+redirect_urls = [ "https://christmas-box-generator.vercel.app/api/auth" ]
 
 [build]
 automatically_update_urls_on_dev = true
