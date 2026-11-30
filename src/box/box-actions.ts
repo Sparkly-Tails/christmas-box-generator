@@ -12,7 +12,9 @@ import { redirect } from 'next/navigation'
 import { readBoxItemFields, validateBoxItemFields, type BoxItemFields } from '@/box/item-form'
 import { saveCustomBoxItem, saveShopifyItem } from '@/box/save-box-item'
 import { uploadImageFile } from '@/box/image-upload'
-import { getProductVariantOptions, type ProductVariantOption } from '@/lib/products'
+import { getProductVariantOptions, type ProductSearchResult, type ProductVariantOption } from '@/lib/products'
+import { searchProductsAction } from '@/actions/productSearchAction'
+import { buildTitleQuery } from '@/box/product-query'
 
 export async function validateSetupForm(boxSku: string, weightText: string): Promise<string[]> {
   const setupErrors: string[] = []
@@ -91,4 +93,9 @@ export async function saveBoxItemAction(_previousState: SaveItemState, formData:
 
 export async function listVariantsAction(productId: string): Promise<ProductVariantOption[]> {
   return getProductVariantOptions(productId)
+}
+
+/** The item form's search box: dev's product search, with the typed text turned into title prefixes first. */
+export async function searchBoxProductsAction(searchText: string): Promise<ProductSearchResult[]> {
+  return searchProductsAction(buildTitleQuery(searchText))
 }
