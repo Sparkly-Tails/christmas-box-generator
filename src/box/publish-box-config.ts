@@ -1,0 +1,66 @@
+import { buildBoxConfig } from '@/box/box-config'
+import type { BoxConfig, BoxItem, RunQuery } from '@/box/box-types'
+
+const PUBLISH_INPUTS_QUERY = `#graphql
+  query BoxPublishInputs($boxProductId: ID!) {
+    product(id: $boxProductId) {
+      boxAssignments: metafield(namespace: "$app", key: "box_assignments") { jsonValue }
+    }
+    currentAppInstallation { id }
+  }
+`
+
+const WRITE_CONFIG_MUTATION = `#graphql
+  mutation WriteBoxConfig($metafields: [MetafieldsSetInput!]!) {
+    metafieldsSet(metafields: $metafields) {
+      userErrors { field message }
+    }
+  }
+`
+
+interface PublishInputs {
+  product: { boxAssignments: { jsonValue: BoxItem[] } | null } | null
+  currentAppInstallation: { id: string }
+}
+
+interface WriteResult {
+  metafieldsSet: { userErrors: { field: string[] | null; message: string }[] }
+}
+
+function buildConfigMetafield(ownerId: string, configJson: string) {
+  return { ownerId, namespace: '$app', key: 'box_config', type: 'json', value: configJson }
+}
+
+function assertNoUserErrors(writeResult: WriteResult): void {
+  const userErrors = writeResult.metafieldsSet.userErrors
+  if (userErrors.length > 0) {
+    throw new Error('Saving the box config failed: ' + userErrors.map((userError) => userError.message).join('; '))
+  }
+}
+
+export async function publishBoxConfig(publishParts: {
+  boxProductId: string
+  boxVariantId: string
+  placeholderVariantIds: string[]
+  runQuery: RunQuery
+  listCustomItems: () => Promise<BoxItem[]>
+}): Promise<BoxConfig> {
+  const publishInputs = await publishParts.runQuery<PublishInputs>(PUBLISH_INPUTS_QUERY, {
+    boxProductId: publishParts.boxProductId,
+  })
+  const boxConfig = buildBoxConfig({
+    shopifyItems: publishInputs.product?.boxAssignments?.jsonValue ?? [],
+    customItems: await publishParts.listCustomItems(),
+    boxVariantId: publishParts.boxVariantId,
+    placeholderVariantIds: publishParts.placeholderVariantIds,
+  })
+  const configJson = JSON.stringify(boxConfig)
+  const writeResult = await publishParts.runQuery<WriteResult>(WRITE_CONFIG_MUTATION, {
+    metafields: [
+      buildConfigMetafield(publishParts.boxProductId, configJson),
+      buildConfigMetafield(publishInputs.currentAppInstallation.id, configJson),
+    ],
+  })
+  assertNoUserErrors(writeResult)
+  return boxConfig
+}
