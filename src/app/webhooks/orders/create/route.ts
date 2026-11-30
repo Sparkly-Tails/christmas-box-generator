@@ -1,5 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { verifyWebhookHmac } from '@/lib/webhook-hmac'
+import { handleWebhook } from '@/lib/webhookHandler'
 import { shopifyQuery } from '@/lib/shopify-client'
 import { applyOrderStock } from '@/box/order-stock'
 import { changeCustomStock, listCustomItems } from '@/box/custom-items'
@@ -9,23 +8,25 @@ import type { RunQuery } from '@/box/box-types'
 
 type OrderPayload = { admin_graphql_api_id: string; tags: string; line_items: { quantity: number; properties: { name: string; value: string }[] }[] }
 
-export async function POST(req: NextRequest) {
-  const rawBody = await req.text()
-  const isSigned = await verifyWebhookHmac({ rawBody, hmacHeader: req.headers.get('x-shopify-hmac-sha256') ?? '', secret: process.env.SHOPIFY_API_SECRET_KEY ?? '' })
-  if (!isSigned) return new NextResponse('Invalid HMAC', { status: 401 })
-
-  // Webhooks carry no ID token: the shop comes from Shopify's signed header and is passed to every query.
-  const shopDomain = req.headers.get('x-shopify-shop-domain') ?? ''
-  const runQuery = ((queryText: string, queryVariables?: Record<string, unknown>) => shopifyQuery(queryText, queryVariables, shopDomain)) as RunQuery
-  const orderPayload = JSON.parse(rawBody) as OrderPayload
-  const boxSetup = await readBoxSetup({ runQuery })
-  await applyOrderStock({
-    orderId: orderPayload.admin_graphql_api_id,
-    orderTags: orderPayload.tags.split(',').map((orderTag) => orderTag.trim()),
-    lineItems: orderPayload.line_items,
-    runQuery,
-    changeCustomStock: (stockChange) => changeCustomStock({ runQuery, ...stockChange }),
-    publishBoxConfig: async () => boxSetup && publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) }),
+/** Lowers custom item stock for a new order. A failure answers 500, so Shopify delivers the order again; a tagged order is skipped. */
+export async function POST(request: Request) {
+  return handleWebhook(request, {
+    secret: process.env.SHOPIFY_API_SECRET_KEY,
+    topics: ['orders/create'],
+    onVerified: async ({ shop, body }) => {
+      // Webhooks carry no ID token: every query names the verified shop.
+      const runQuery = ((queryText: string, queryVariables?: Record<string, unknown>) => shopifyQuery(queryText, queryVariables, shop)) as RunQuery
+      const orderPayload = JSON.parse(body) as OrderPayload
+      const boxSetup = await readBoxSetup({ runQuery })
+      const stockResult = await applyOrderStock({
+        orderId: orderPayload.admin_graphql_api_id,
+        orderTags: orderPayload.tags.split(',').map((orderTag) => orderTag.trim()),
+        lineItems: orderPayload.line_items,
+        runQuery,
+        changeCustomStock: (stockChange) => changeCustomStock({ runQuery, ...stockChange }),
+        publishBoxConfig: async () => boxSetup && publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) }),
+      })
+      console.log(`Received orders/create for ${shop}: ${stockResult}`)
+    },
   })
-  return new NextResponse('ok', { status: 200 })
 }

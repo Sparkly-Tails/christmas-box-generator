@@ -13,8 +13,22 @@ scopes = "read_metaobjects,read_orders,read_products,read_publications,write_car
 api_version = "2026-10"
 
   [[webhooks.subscriptions]]
-  topics = [ "orders/create" ]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  # Lowers custom item stock. Handled by src/app/webhooks/orders/create/route.ts.
+  [[webhooks.subscriptions]]
   uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
+  # Mandatory compliance topics. Handled by src/app/webhooks/compliance/route.ts.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
 
 [auth]
 redirect_urls = [ "https://christmas-box-generator.vercel.app/api/auth" ]
