@@ -41,7 +41,7 @@ export default function BoxItemForm({ itemKind, boxItem }: { itemKind: 'shopify'
     <form action={formAction} className="space-y-4 max-w-lg">
       <input type="hidden" name="itemKind" value={itemKind} />
       <input type="hidden" name="itemId" value={boxItem?.itemId ?? ''} />
-      {itemKind === 'shopify' && (boxItem ? <input type="hidden" name="variantId" value={boxItem.itemId} /> : <ProductSearchBox initialLabel="" />)}
+      {itemKind === 'shopify' && (boxItem ? <input type="hidden" name="variantId" value={boxItem.itemId} /> : <ProductSearchBox />)}
       {itemKind === 'custom' && <CustomFields boxItem={boxItem} />}
       <label className="block text-sm">Spin<select name="reelNumber" defaultValue={boxItem?.reelNumber ?? 1} className={INPUT_CLASS}>{SPIN_NUMBERS.map((spinNumber) => <option key={spinNumber} value={spinNumber}>{spinNumber}</option>)}</select></label>
       <label className="block text-sm">Animal<select name="petType" defaultValue={boxItem?.petType ?? 'cats'} className={INPUT_CLASS}>{Object.entries(PET_LABELS).map(([petValue, petLabel]) => <option key={petValue} value={petValue}>{petLabel}</option>)}</select></label>

@@ -1,38 +1,39 @@
 'use client'
 
 import { useState } from 'react'
-import { listVariantsAction, searchBoxProductsAction } from '@/box/box-actions'
-import type { ProductSearchResult, ProductVariantOption } from '@/lib/products'
+import ProductSearch, { type ProductSearchTools } from '@/form/components/ProductSearch'
+import type { SelectedMember } from '@/form/memberSelection'
+import { listShopProductsAction, listVariantsAction, searchBoxProductsAction } from '@/box/box-actions'
 
-/** Search the shop's products, then pick one variant; the chosen variant ID goes in the hidden `variantId` field. */
-export default function ProductSearchBox({ initialLabel }: { initialLabel: string }) {
-  const [searchResults, setSearchResults] = useState<ProductSearchResult[]>([])
-  const [variantOptions, setVariantOptions] = useState<ProductVariantOption[]>([])
-  const [chosenVariant, setChosenVariant] = useState({ variantId: '', label: initialLabel })
+// dev's product search, unchanged. A box item is one variant, so choosing a product replaces the earlier choice,
+// and a single-variant product resolves to its only variant.
+const SEARCH_TOOLS: ProductSearchTools = {
+  findProducts: ({ query }) => searchBoxProductsAction(query),
+  listProducts: () => listShopProductsAction(),
+  findVariants: ({ productId }) => listVariantsAction(productId),
+  checkMember: async () => ({ ok: true }),
+}
 
-  async function chooseProduct(product: ProductSearchResult) {
-    const productVariants = await listVariantsAction(product.id)
-    setSearchResults([])
-    setVariantOptions(productVariants.length > 1 ? productVariants : [])
-    setChosenVariant({ variantId: productVariants[0]?.variantId ?? '', label: `${product.title} — ${productVariants[0]?.title ?? ''}` })
+async function resolveVariantId(chosenMember: SelectedMember): Promise<string> {
+  if (chosenMember.variantId) return chosenMember.variantId
+  const [onlyVariant] = await listVariantsAction(chosenMember.productId)
+  return onlyVariant?.variantId ?? ''
+}
+
+export default function ProductSearchBox() {
+  const [chosenMember, setChosenMember] = useState<SelectedMember | null>(null)
+  const [chosenVariantId, setChosenVariantId] = useState('')
+
+  async function chooseMember(pickedMember: SelectedMember) {
+    setChosenMember(pickedMember)
+    setChosenVariantId(await resolveVariantId(pickedMember))
   }
 
   return (
     <div className="space-y-2">
-      <input type="hidden" name="variantId" value={chosenVariant.variantId} />
-      <p className="text-sm">Product: <strong>{chosenVariant.label || 'none chosen yet'}</strong></p>
-      <input type="search" placeholder="Search Shopify products" className="block w-full border rounded px-2 py-1"
-        onChange={async (changeEvent) => setSearchResults(await searchBoxProductsAction(changeEvent.target.value))} />
-      <ul className="border rounded divide-y empty:hidden">
-        {searchResults.map((product) => (
-          <li key={product.id}><button type="button" className="w-full text-left px-2 py-1 hover:bg-line" onClick={() => chooseProduct(product)}>{product.title}</button></li>
-        ))}
-      </ul>
-      {variantOptions.length > 0 && (
-        <select className="border rounded px-2 py-1" onChange={(changeEvent) => setChosenVariant({ variantId: changeEvent.target.value, label: changeEvent.target.selectedOptions[0].text })}>
-          {variantOptions.map((variant) => <option key={variant.variantId} value={variant.variantId}>{variant.title} (£{variant.price.toFixed(2)})</option>)}
-        </select>
-      )}
+      <input type="hidden" name="variantId" value={chosenVariantId} />
+      <p className="text-sm">Product: <strong>{chosenMember ? [chosenMember.productTitle, chosenMember.variantTitle].filter(Boolean).join(' — ') : 'none chosen yet'}</strong></p>
+      <ProductSearch members={chosenMember ? [chosenMember] : []} currencyCode="GBP" delayMs={300} tools={SEARCH_TOOLS} onAddMember={chooseMember} />
     </div>
   )
 }

@@ -12,9 +12,8 @@ import { redirect } from 'next/navigation'
 import { readBoxItemFields, validateBoxItemFields, type BoxItemFields } from '@/box/item-form'
 import { saveCustomBoxItem, saveShopifyItem } from '@/box/save-box-item'
 import { uploadImageFile } from '@/box/image-upload'
-import { getProductVariantOptions, type ProductSearchResult, type ProductVariantOption } from '@/lib/products'
+import { getProductVariantOptions, listProducts, type ProductSearchResult, type ProductVariantOption } from '@/lib/products'
 import { searchProductsAction } from '@/actions/productSearchAction'
-import { buildTitleQuery } from '@/box/product-query'
 
 export async function validateSetupForm(boxSku: string, weightText: string): Promise<string[]> {
   const setupErrors: string[] = []
@@ -95,7 +94,17 @@ export async function listVariantsAction(productId: string): Promise<ProductVari
   return getProductVariantOptions(productId)
 }
 
-/** The item form's search box: dev's product search, with the typed text turned into title prefixes first. */
+/** The item form's search box: dev's search action, as dev's products card uses it. */
 export async function searchBoxProductsAction(searchText: string): Promise<ProductSearchResult[]> {
-  return searchProductsAction(buildTitleQuery(searchText))
+  return searchProductsAction(searchText)
+}
+
+/** The search's Browse button: the shop's first 8 products (dev's listProductsAction). */
+export async function listShopProductsAction(): Promise<ProductSearchResult[]> {
+  try {
+    return await listProducts({ limit: 8 })
+  } catch (err) {
+    console.error('[listShopProductsAction] lookup failed:', err)
+    return []
+  }
 }
