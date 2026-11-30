@@ -61,6 +61,12 @@
   will-change: transform;
 }
 
+/* Tailwind's preflight is left out, so give the widget its border-box sizing back: tiles are exactly the reel
+   window's height (padding and border included), which keeps spun reels aligned. */
+.christmas-box :where(*, ::before, ::after) {
+  box-sizing: border-box;
+}
+
 /* Neutralise the store theme's element styles that the mockup didn't have, without beating the cbx: utilities:
    no font-size here, so the size classes on buttons and text win. */
 .christmas-box {

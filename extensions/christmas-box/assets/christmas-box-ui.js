@@ -67,6 +67,8 @@ function mountChristmasBox(mountParts) {
     try {
       await mountParts.postCart(cartBody)
       feedbackElement.textContent = `Added ${describeChoice(boxState)} Box (${picks.map(readItemTitle).join(', ')})!`
+      // Store themes don't refresh their cart icon for adds made by other scripts, so show the cart itself.
+      mountParts.openCart()
     } catch {
       feedbackElement.textContent = 'Sorry, the box could not be added. Please try again.'
     }
@@ -103,6 +105,7 @@ function mountEveryBox(browserParts) {
     configJson: rootElement.querySelector('[data-christmas-box-config]').textContent,
     fetchJson: (requestUrl) => browserParts.fetchFunction(requestUrl).then((fetchResponse) => fetchResponse.json()),
     postCart: (cartBody) => browserParts.fetchFunction('/cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cartBody) }).then((fetchResponse) => (fetchResponse.ok ? fetchResponse.json() : Promise.reject(new Error(String(fetchResponse.status))))),
+    openCart: browserParts.openCart,
     randomNumber: browserParts.randomNumber,
     setTimer: browserParts.setTimer,
     makeId: browserParts.makeId,
@@ -112,5 +115,5 @@ function mountEveryBox(browserParts) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { mountChristmasBox }
 } else {
-  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), makeId: () => crypto.randomUUID() })
+  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), makeId: () => crypto.randomUUID(), openCart: () => window.location.assign('/cart') })
 }
