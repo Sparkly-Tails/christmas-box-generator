@@ -2,9 +2,9 @@ import { readBoxSetup } from '@/box/box-setup'
 import { listBoxItemsAction, deleteBoxItemAction, setUpBoxAction } from '@/box/box-actions'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
+import Link from 'next/link'
+import { AGE_LABELS, PET_LABELS, SIZE_LABELS } from '@/box/labels'
 
-const PET_LABELS = { cats: 'Cats', dogs: 'Dogs' } as const
-const REEL_NUMBERS = [1, 2, 3] as const
 
 function SetupPanel() {
   return (
@@ -25,23 +25,29 @@ function formatStock(boxItem: BoxItem) {
 function ItemRow({ boxItem }: { boxItem: BoxItem }) {
   return (
     <tr className="border-t">
-      <td className="py-1">{boxItem.itemKind}</td>
-      <td>{boxItem.title}</td>
-      <td>{boxItem.ageGroups.join(', ')}</td>
-      <td>{boxItem.sizeGroups.join(', ')}</td>
+      <td className="py-2">{PET_LABELS[boxItem.petType]}</td>
+      <td>{boxItem.reelNumber}</td>
+      <td>{boxItem.title}<div className="text-xs text-muted">{boxItem.itemKind === 'custom' ? `Custom · ${boxItem.weightGrams ?? 0} g` : 'Shopify'}</div></td>
+      <td>{boxItem.ageGroups.map((ageGroup) => AGE_LABELS[ageGroup]).join(', ')}</td>
+      <td>{boxItem.sizeGroups.map((sizeGroup) => SIZE_LABELS[sizeGroup]).join(', ')}</td>
       <td>£{boxItem.regularPrice.toFixed(2)}</td>
       <td>£{boxItem.boxPrice.toFixed(2)}</td>
       <td>{formatStock(boxItem)}</td>
-      <td><form action={deleteBoxItemAction.bind(null, boxItem.itemId)}><button type="submit" className="text-red-600 text-xs">Delete</button></form></td>
+      <td className="whitespace-nowrap text-xs">
+        <Link href={`/items/${encodeURIComponent(boxItem.itemId)}`} className="mr-3 underline">Edit</Link>
+        <form action={deleteBoxItemAction.bind(null, boxItem.itemId)} className="inline"><button type="submit" className="text-red-600">Delete</button></form>
+      </td>
     </tr>
   )
 }
 
-function ReelTable({ boxItems }: { boxItems: BoxItem[] }) {
+function ItemsTable({ boxItems }: { boxItems: BoxItem[] }) {
+  if (boxItems.length === 0) return <p className="text-sm text-muted">No products on the reels yet. Add a Shopify product or a custom product to start.</p>
+  const sortedItems = [...boxItems].sort((leftItem, rightItem) => leftItem.petType.localeCompare(rightItem.petType) || leftItem.reelNumber - rightItem.reelNumber)
   return (
-    <table className="w-full text-sm mb-4">
-      <thead><tr className="text-left text-muted"><th>Kind</th><th>Title</th><th>Ages</th><th>Sizes</th><th>Regular</th><th>Box</th><th>Stock</th><th /></tr></thead>
-      <tbody>{boxItems.map((boxItem) => <ItemRow key={boxItem.itemId} boxItem={boxItem} />)}</tbody>
+    <table className="w-full text-sm">
+      <thead><tr className="text-left text-muted"><th>Animal</th><th>Spin</th><th>Product</th><th>Age</th><th>Size</th><th>Regular</th><th>Box</th><th>Stock</th><th /></tr></thead>
+      <tbody>{sortedItems.map((boxItem) => <ItemRow key={boxItem.itemId} boxItem={boxItem} />)}</tbody>
     </table>
   )
 }
@@ -50,20 +56,17 @@ export default async function HomePage() {
   const boxSetup = await readBoxSetup({ runQuery: shopifyQuery as RunQuery })
   const boxItems = boxSetup ? await listBoxItemsAction() : []
   return (
-    <main className="p-8 max-w-3xl mx-auto">
-      <h1 className="text-2xl font-semibold mb-6">Christmas Box items</h1>
-      {!boxSetup && <SetupPanel />}
-      {boxSetup && (Object.keys(PET_LABELS) as (keyof typeof PET_LABELS)[]).map((petType) => (
-        <section key={petType} className="mb-6">
-          <h2 className="text-lg font-semibold mb-2">{PET_LABELS[petType]}</h2>
-          {REEL_NUMBERS.map((reelNumber) => (
-            <div key={reelNumber}>
-              <h3 className="text-sm font-semibold">Reel {reelNumber}</h3>
-              <ReelTable boxItems={boxItems.filter((boxItem) => boxItem.petType === petType && boxItem.reelNumber === reelNumber)} />
-            </div>
-          ))}
-        </section>
-      ))}
+    <main className="p-8 max-w-5xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-semibold">Christmas Box products</h1>
+        {boxSetup && (
+          <div className="flex gap-3 text-sm">
+            <Link href="/items/new?kind=shopify" className="bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded">Add Shopify product</Link>
+            <Link href="/items/new?kind=custom" className="border px-4 py-2 rounded">Add custom product</Link>
+          </div>
+        )}
+      </div>
+      {boxSetup ? <ItemsTable boxItems={boxItems} /> : <SetupPanel />}
     </main>
   )
 }
