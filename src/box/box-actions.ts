@@ -8,7 +8,6 @@ import { runOneTimeSetup } from '@/box/one-time-setup'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { readBoxItemFields, validateBoxItemFields, type BoxItemFields } from '@/box/item-form'
 import { saveCustomBoxItem, saveShopifyItem } from '@/box/save-box-item'
 import { uploadImageFile } from '@/box/image-upload'
@@ -52,7 +51,7 @@ export async function deleteBoxItemAction(itemId: string): Promise<void> {
   revalidatePath('/')
 }
 
-export type SaveItemState = { errors: string[] }
+export type SaveItemState = { errors: string[]; saved?: boolean }
 
 async function uploadIfChosen(runQuery: RunQuery, imageEntry: FormDataEntryValue | null): Promise<string> {
   const hasImage = imageEntry instanceof File && imageEntry.size > 0
@@ -87,7 +86,9 @@ export async function saveBoxItemAction(_previousState: SaveItemState, formData:
   await saveItemByKind({ runQuery, boxSetup, fields, imageEntry: formData.get('imageFile') })
   await publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) })
   revalidatePath('/')
-  redirect('/')
+  // The form navigates home itself (router.push, as dev's TierDiscountForm does): a server redirect made the admin
+  // iframe reload / without its ID token, and the proxy answered 403.
+  return { errors: [], saved: true }
 }
 
 export async function listVariantsAction(productId: string): Promise<ProductVariantOption[]> {
