@@ -1,4 +1,5 @@
 import { readBoxSetup } from '@/box/box-setup'
+import { ensureCartTransform, type CartTransformStatus } from '@/box/cart-transform'
 import { listBoxItemsAction, deleteBoxItemAction, setUpBoxAction } from '@/box/box-actions'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
@@ -55,6 +56,7 @@ function ItemsTable({ boxItems }: { boxItems: BoxItem[] }) {
 export default async function HomePage() {
   const boxSetup = await readBoxSetup({ runQuery: shopifyQuery as RunQuery })
   const boxItems = boxSetup ? await listBoxItemsAction() : []
+  const cartTransform: CartTransformStatus = boxSetup ? await ensureCartTransform({ runQuery: shopifyQuery as RunQuery }) : { isActive: true, problem: '' }
   return (
     <main className="p-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -66,6 +68,7 @@ export default async function HomePage() {
           </div>
         )}
       </div>
+      {!cartTransform.isActive && <p className="mb-4 text-sm text-red-600">The box price function could not be switched on, so boxes show the £999 fallback price in the cart. Shopify said: {cartTransform.problem}</p>}
       {boxSetup ? <ItemsTable boxItems={boxItems} /> : <SetupPanel />}
     </main>
   )
