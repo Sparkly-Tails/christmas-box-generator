@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { saveBoxItemAction, type SaveItemState } from '@/box/box-actions'
 import ProductSearchBox from '@/box/components/ProductSearchBox'
 import { AGE_LABELS, PET_LABELS, SIZE_LABELS, SPIN_NUMBERS } from '@/box/labels'
@@ -37,6 +38,10 @@ function CustomFields({ boxItem }: { boxItem: BoxItem | null }) {
 
 export default function BoxItemForm({ itemKind, boxItem }: { itemKind: 'shopify' | 'custom'; boxItem: BoxItem | null }) {
   const [saveState, formAction, isSaving] = useActionState<SaveItemState, FormData>(saveBoxItemAction, { errors: [] })
+  const router = useRouter()
+  useEffect(() => {
+    if (saveState.saved) router.push('/')
+  }, [saveState.saved, router])
   return (
     <form action={formAction} className="space-y-4 max-w-lg">
       <input type="hidden" name="itemKind" value={itemKind} />
