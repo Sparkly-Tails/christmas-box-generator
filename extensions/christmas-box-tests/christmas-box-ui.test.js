@@ -20,7 +20,7 @@ function makeItem(overrides) {
   return { itemId: 'gid://shopify/ProductVariant/11', itemKind: 'shopify', title: 'Mouse', imageUrl: 'https://cdn.shopify.com/m.jpg', regularPrice: 14, boxPrice: 12, reelNumber: 1, petType: 'cats', ageGroups: ['young'], sizeGroups: ['small'], productHandle: null, stockCount: null, ...overrides }
 }
 
-async function mountWith(items, postedBodies = []) {
+async function mountWith(items, postedBodies = [], openedCarts = []) {
   const browserWindow = new JSDOM(`<!doctype html><body>${renderBlockMarkup()}</body>`).window
   const rootElement = browserWindow.document.querySelector('[data-christmas-box]')
   await mountChristmasBox({
@@ -28,6 +28,7 @@ async function mountWith(items, postedBodies = []) {
     configJson: JSON.stringify({ boxVariantId: 'gid://shopify/ProductVariant/500', placeholderVariantIds: [], items }),
     fetchJson: async () => ({ variants: [] }),
     postCart: async (cartBody) => { postedBodies.push(cartBody); return {} },
+    openCart: () => openedCarts.push('/cart'),
     randomNumber: () => 0.5, setTimer: (timerCallback) => timerCallback(), makeId: () => 'box-1',
   })
   return rootElement
@@ -42,13 +43,15 @@ test('mountChristmasBox shows out of stock for an empty reel', async () => {
 
 test('a full box shows the summed box price and adds item ids only', async () => {
   const postedBodies = []
+  const openedCarts = []
   const items = [makeItem({ itemId: 'a', reelNumber: 1, boxPrice: 12 }), makeItem({ itemId: 'b', reelNumber: 2, boxPrice: 14 }), makeItem({ itemId: 'c', reelNumber: 3, boxPrice: 12 })]
-  const rootElement = await mountWith(items, postedBodies)
+  const rootElement = await mountWith(items, postedBodies, openedCarts)
   assert.equal(rootElement.querySelector('[data-add-cart-label]').textContent, 'Add To Cart — £38.00')
   assert.equal(rootElement.querySelector('[data-reel="2"] [data-reel-title]').textContent, 'Mouse')
   rootElement.querySelector('[data-add-cart]').click()
   await new Promise((resolve) => setImmediate(resolve))
   assert.deepEqual(postedBodies[0].items[0].properties, { _box_id: 'box-1', _pick_1: 'a', _pick_2: 'b', _pick_3: 'c' })
+  assert.deepEqual(openedCarts, ['/cart'])
 })
 
 test('choosing dogs relabels the young age as Puppy and filters the reels', async () => {
