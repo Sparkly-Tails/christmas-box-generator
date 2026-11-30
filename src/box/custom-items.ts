@@ -26,7 +26,8 @@ const STOCK_MUTATION = `#graphql
 type MetaobjectField = { key: string; value: string | null; reference: { image?: { url: string } } | null }
 type UserErrors = { message: string }[]
 
-export type CustomItemInput = Omit<BoxItem, 'itemId' | 'itemKind' | 'imageUrl' | 'productHandle' | 'stockCount'> & {
+export type CustomItemInput = Omit<BoxItem, 'itemId' | 'itemKind' | 'imageUrl' | 'productHandle' | 'stockCount' | 'weightGrams'> & {
+  weightGrams: number
   handle: string
   imageFileId: string
   stockCount: number
@@ -52,6 +53,7 @@ export function mapCustomItem(metaobjectId: string, metaobjectFields: Metaobject
     sizeGroups: JSON.parse(readText('size_groups') || '[]'),
     productHandle: null,
     stockCount: Number(readText('stock_count')),
+    weightGrams: Number(readText('weight_grams')),
   }
 }
 
@@ -71,6 +73,7 @@ export function buildCustomItemFields(customItem: CustomItemInput) {
     { key: 'pet_type', value: customItem.petType },
     { key: 'age_groups', value: JSON.stringify(customItem.ageGroups) },
     { key: 'size_groups', value: JSON.stringify(customItem.sizeGroups) },
+    { key: 'weight_grams', value: String(customItem.weightGrams) },
   ]
 }
 
