@@ -19,10 +19,11 @@ describe('listCustomItems', () => {
         { key: 'pet_type', value: 'cats', reference: null },
         { key: 'age_groups', value: '["young"]', reference: null },
         { key: 'size_groups', value: '["small","regular"]', reference: null },
+        { key: 'weight_grams', value: '250', reference: null },
       ] }] },
     }))
     const [customItem] = await listCustomItems({ runQuery })
-    expect(customItem).toMatchObject({ itemKind: 'custom', boxPrice: 12, ageGroups: ['young'], itemId: 'gid://shopify/Metaobject/7', imageUrl: 'https://cdn.shopify.com/robin.jpg', reelNumber: 2, stockCount: 4, productHandle: null })
+    expect(customItem).toMatchObject({ itemKind: 'custom', boxPrice: 12, ageGroups: ['young'], itemId: 'gid://shopify/Metaobject/7', imageUrl: 'https://cdn.shopify.com/robin.jpg', reelNumber: 2, stockCount: 4, productHandle: null, weightGrams: 250, sizeGroups: ['small', 'regular'] })
   })
 })
 

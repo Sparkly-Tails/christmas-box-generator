@@ -5,6 +5,8 @@ import type { RunQuery } from '@/box/box-types'
 
 const textField = (fieldKey: string, fieldName: string, fieldType: string) => ({ key: fieldKey, name: fieldName, type: fieldType, required: true })
 
+const WEIGHT_FIELD = { key: 'weight_grams', name: 'Weight (grams)', type: 'number_integer', required: false }
+
 const METAOBJECT_DEFINITION = {
   type: '$app:christmas_box_item',
   name: 'Christmas box item',
@@ -18,6 +20,7 @@ const METAOBJECT_DEFINITION = {
     textField('pet_type', 'Pet', 'single_line_text_field'),
     textField('age_groups', 'Ages', 'list.single_line_text_field'),
     textField('size_groups', 'Sizes', 'list.single_line_text_field'),
+    WEIGHT_FIELD,
   ],
 }
 
@@ -40,6 +43,18 @@ export const SETUP_MUTATIONS: { queryText: string; queryVariables: Record<string
   },
 ]
 
+const DEFINITION_ID_QUERY = 'query BoxItemDefinitionId { metaobjectDefinitionByType(type: "$app:christmas_box_item") { id } }'
+const ADD_WEIGHT_MUTATION = 'mutation BoxItemAddWeight($definitionId: ID!, $definition: MetaobjectDefinitionUpdateInput!) { metaobjectDefinitionUpdate(id: $definitionId, definition: $definition) { userErrors { message } } }'
+
+/** Stores set up before custom items had a weight get the field added; on newer stores Shopify answers "already exists", which is ignored. */
+async function addWeightField(runQuery: RunQuery): Promise<void> {
+  const definitionResult = await runQuery<{ metaobjectDefinitionByType: { id: string } | null }>(DEFINITION_ID_QUERY)
+  const definitionId = definitionResult.metaobjectDefinitionByType?.id
+  if (!definitionId) return
+  await runQuery(ADD_WEIGHT_MUTATION, { definitionId, definition: { fieldDefinitions: [{ create: WEIGHT_FIELD }] } })
+}
+
 export async function runOneTimeSetup(setupParts: { runQuery: RunQuery }): Promise<void> {
   for (const setupMutation of SETUP_MUTATIONS) await setupParts.runQuery(setupMutation.queryText, setupMutation.queryVariables)
+  await addWeightField(setupParts.runQuery)
 }

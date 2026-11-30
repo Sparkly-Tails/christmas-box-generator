@@ -5,10 +5,11 @@ import type { RunQuery } from '@/box/box-types'
 describe('runOneTimeSetup', () => {
   it('creates the definitions and activates the cart transform', async () => {
     const queryTexts: string[] = []
-    const runQuery = vi.fn(async (queryText: string) => { queryTexts.push(queryText); return {} }) as unknown as RunQuery
+    const runQuery = vi.fn(async (queryText: string) => { queryTexts.push(queryText); return { metaobjectDefinitionByType: { id: 'gid://shopify/MetaobjectDefinition/1' } } }) as unknown as RunQuery
     await runOneTimeSetup({ runQuery })
     expect(queryTexts.filter((queryText) => queryText.includes('metaobjectDefinitionCreate'))).toHaveLength(1)
     expect(queryTexts.filter((queryText) => queryText.includes('metafieldDefinitionCreate'))).toHaveLength(2)
-    expect(queryTexts.at(-1)).toContain('cartTransformCreate(functionHandle: "christmas-box-transform"')
+    expect(queryTexts.some((queryText) => queryText.includes('metaobjectDefinitionUpdate'))).toBe(true)
+    expect(queryTexts.some((queryText) => queryText.includes('cartTransformCreate(functionHandle: "christmas-box-transform"'))).toBe(true)
   })
 })

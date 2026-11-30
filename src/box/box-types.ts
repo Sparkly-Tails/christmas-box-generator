@@ -18,6 +18,8 @@ export interface BoxItem {
   productHandle: string | null
   /** Set only for custom items; Shopify tracks stock for shopify items. */
   stockCount: number | null
+  /** Set only for custom items (grams); Shopify holds the weight of shopify items. */
+  weightGrams?: number | null
 }
 
 /** Published JSON read by the widget and the cart function. Index `reelNumber - 1` of `placeholderVariantIds` is that reel's placeholder. */
