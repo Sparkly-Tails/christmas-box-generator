@@ -9,79 +9,79 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&display=block" rel="stylesheet">
 {{ 'christmas-box.css' | asset_url | stylesheet_tag }}
 
-<div data-christmas-box class="christmas-box font-sans text-ink antialiased w-full max-w-[760px] mx-auto bg-parchment border border-stone rounded-3xl shadow-sm px-5 py-4 sm:px-6 sm:py-5">
+<div data-christmas-box class="christmas-box cbx:font-sans cbx:text-ink cbx:antialiased cbx:w-full cbx:max-w-[760px] cbx:mx-auto cbx:bg-parchment cbx:border cbx:border-stone cbx:rounded-3xl cbx:shadow-sm cbx:px-5 cbx:py-4 cbx:sm:px-6 cbx:sm:py-5">
   <script type="application/json" data-christmas-box-config>{{ box_config | json }}</script>
-  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3.5 mb-3.5 border-b border-stone">
-    <div class="flex items-center gap-2.5">
-      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-olive text-ivory shrink-0">
-        <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">redeem</span>
+  <header class="cbx:flex cbx:flex-col cbx:sm:flex-row cbx:sm:items-center cbx:sm:justify-between cbx:gap-2 cbx:pb-3.5 cbx:mb-3.5 cbx:border-b cbx:border-stone">
+    <div class="cbx:flex cbx:items-center cbx:gap-2.5">
+      <span class="cbx:inline-flex cbx:items-center cbx:justify-center cbx:w-8 cbx:h-8 cbx:rounded-full cbx:bg-olive cbx:text-ivory cbx:shrink-0">
+        <svg class="cbx:w-[17px] cbx:h-[17px] cbx:fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
       </span>
       <div>
-        <h2 class="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight">Christmas Box Generator</h2>
-        <p class="text-xs text-muted">Choose your pet, spin the 3-reel box, and fine-tune each slot.</p>
+        <h2 class="cbx:font-display cbx:text-xl cbx:sm:text-2xl cbx:font-semibold cbx:text-ink cbx:leading-tight">Christmas Box Generator</h2>
+        <p class="cbx:text-[15.6px] cbx:text-muted">Choose your pet, spin the 3-reel box, and fine-tune each slot.</p>
       </div>
     </div>
-    <span class="inline-flex items-center gap-1 self-start sm:self-center px-2.5 py-1 rounded-full bg-sage/15 text-olive text-[11px] font-semibold">
-      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+    <span class="cbx:inline-flex cbx:items-center cbx:gap-1 cbx:self-start cbx:sm:self-center cbx:px-2.5 cbx:py-1 cbx:rounded-full cbx:bg-sage/15 cbx:text-olive cbx:text-[11px] cbx:font-semibold">
+      <span class="material-symbols-outlined cbx:text-[14px]" style="font-variation-settings: 'FILL' 1;">eco</span>
       <span>Natural Pet Gifts</span>
     </span>
   </header>
 
-  <section aria-label="Pet preferences" class="flex flex-wrap items-end justify-between gap-3 mb-4">
-    <div class="flex flex-wrap items-end gap-3 sm:gap-4">
+  <section aria-label="Pet preferences" class="cbx:flex cbx:flex-wrap cbx:items-end cbx:justify-between cbx:gap-3 cbx:mb-4">
+    <div class="cbx:flex cbx:flex-wrap cbx:items-end cbx:gap-3 cbx:sm:gap-4">
       <div>
-        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">1. Pet</span>
-        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet type">
-          <button type="button" data-choice="petType" data-value="cats" class="choice-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">
-            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">pets</span><span>Cats</span>
+        <span class="cbx:block cbx:text-[11px] cbx:font-semibold cbx:text-muted cbx:uppercase cbx:tracking-wider cbx:mb-1">1. Pet</span>
+        <div class="cbx:inline-flex cbx:p-0.5 cbx:rounded-full cbx:bg-ivory cbx:border cbx:border-stone" role="radiogroup" aria-label="Pet type">
+          <button type="button" data-choice="petType" data-value="cats" class="choice-btn cbx:inline-flex cbx:items-center cbx:gap-1 cbx:px-3 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="true">
+            <span class="material-symbols-outlined cbx:text-[12px]" style="font-variation-settings: 'FILL' 1;">pets</span><span>Cats</span>
           </button>
-          <button type="button" data-choice="petType" data-value="dogs" class="choice-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">
-            <span class="material-symbols-outlined text-[15px]">sound_detection_dog_barking</span><span>Dogs</span>
+          <button type="button" data-choice="petType" data-value="dogs" class="choice-btn cbx:inline-flex cbx:items-center cbx:gap-1 cbx:px-3 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="false">
+            <span class="material-symbols-outlined cbx:text-[12px]">sound_detection_dog_barking</span><span>Dogs</span>
           </button>
         </div>
       </div>
       <div>
-        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">2. Size</span>
-        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet size">
-          <button type="button" data-choice="sizeGroup" data-value="small" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">Small</button>
-          <button type="button" data-choice="sizeGroup" data-value="regular" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">Regular</button>
+        <span class="cbx:block cbx:text-[11px] cbx:font-semibold cbx:text-muted cbx:uppercase cbx:tracking-wider cbx:mb-1">2. Size</span>
+        <div class="cbx:inline-flex cbx:p-0.5 cbx:rounded-full cbx:bg-ivory cbx:border cbx:border-stone" role="radiogroup" aria-label="Pet size">
+          <button type="button" data-choice="sizeGroup" data-value="small" class="choice-btn cbx:px-2.5 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="true">Small</button>
+          <button type="button" data-choice="sizeGroup" data-value="regular" class="choice-btn cbx:px-2.5 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="false">Regular</button>
         </div>
       </div>
       <div>
-        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">3. Age</span>
-        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet age">
-          <button type="button" data-choice="ageGroup" data-value="young" data-young-label class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">Kitten</button>
-          <button type="button" data-choice="ageGroup" data-value="adult" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">Adult</button>
+        <span class="cbx:block cbx:text-[11px] cbx:font-semibold cbx:text-muted cbx:uppercase cbx:tracking-wider cbx:mb-1">3. Age</span>
+        <div class="cbx:inline-flex cbx:p-0.5 cbx:rounded-full cbx:bg-ivory cbx:border cbx:border-stone" role="radiogroup" aria-label="Pet age">
+          <button type="button" data-choice="ageGroup" data-value="young" data-young-label class="choice-btn cbx:px-2.5 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="true">Kitten</button>
+          <button type="button" data-choice="ageGroup" data-value="adult" class="choice-btn cbx:px-2.5 cbx:py-1 cbx:rounded-full cbx:text-[10px] cbx:font-semibold cbx:transition-colors cbx:cursor-pointer" aria-pressed="false">Adult</button>
         </div>
       </div>
     </div>
-    <button type="button" data-generate class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-olive-dark hover:bg-olive text-ivory text-xs font-semibold shadow-sm transition-colors cursor-pointer shrink-0">
-      <span data-generate-icon class="material-symbols-outlined text-[16px]">autorenew</span>
+    <button type="button" data-generate class="cbx:inline-flex cbx:items-center cbx:justify-center cbx:gap-1.5 cbx:px-4 cbx:py-2 cbx:rounded-full cbx:bg-olive-dark cbx:hover:bg-olive cbx:text-ivory cbx:text-xs cbx:font-semibold cbx:shadow-sm cbx:transition-colors cbx:cursor-pointer cbx:shrink-0">
+      <span data-generate-icon class="material-symbols-outlined cbx:text-[16px]">autorenew</span>
       <span data-generate-label>Generate</span>
     </button>
   </section>
 
-  <section aria-label="Slot machine product reels" class="bg-olive-dark rounded-2xl p-3.5 sm:p-4 border-2 border-olive shadow-inner mb-4">
-    <div class="flex items-center justify-between text-[11px] text-parchment/80 font-medium mb-2.5 px-1">
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brass inline-block"></span><span>3-Slot Gift Mixer</span></span>
-      <span data-combo-summary class="text-parchment/90">Cats · Small · Kitten</span>
+  <section aria-label="Slot machine product reels" class="cbx:bg-olive-dark cbx:rounded-2xl cbx:p-3.5 cbx:sm:p-4 cbx:border-2 cbx:border-olive cbx:shadow-inner cbx:mb-4">
+    <div class="cbx:flex cbx:items-center cbx:justify-between cbx:text-[11px] cbx:text-parchment/80 cbx:font-medium cbx:mb-2.5 cbx:px-1">
+      <span class="cbx:inline-flex cbx:items-center cbx:gap-1.5"><span class="cbx:w-2 cbx:h-2 cbx:rounded-full cbx:bg-brass cbx:inline-block"></span><span>3-Slot Gift Mixer</span></span>
+      <span data-combo-summary class="cbx:text-parchment/90">Cats · Small · Kitten</span>
     </div>
-    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+    <div class="cbx:grid cbx:grid-cols-1 cbx:sm:grid-cols-3 cbx:gap-4">
       {%- for reel_number in (1..3) -%}
-        <div class="flex flex-col items-center" data-reel="{{ reel_number }}">
-          <h3 data-reel-title class="text-xs font-semibold text-ivory text-center leading-tight mb-1.5 min-h-[30px] flex items-end justify-center text-balance"></h3>
-          <div data-reel-window class="relative w-full h-[156px] sm:h-[172px] bg-ivory rounded-xl border-2 border-olive overflow-hidden shadow-inner">
-            <div class="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-4 bg-brass rounded-r z-20"></div>
-            <div class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-4 bg-brass rounded-l z-20"></div>
-            <div class="reel-drum-overlay pointer-events-none absolute inset-0 z-10"></div>
-            <div data-reel-strip class="reel-strip w-full"></div>
+        <div class="cbx:flex cbx:flex-col cbx:items-center" data-reel="{{ reel_number }}">
+          <h3 data-reel-title class="cbx:text-xs cbx:font-semibold cbx:text-ivory cbx:text-center cbx:leading-tight cbx:mb-1.5 cbx:min-h-[30px] cbx:flex cbx:items-end cbx:justify-center cbx:text-balance"></h3>
+          <div data-reel-window class="cbx:relative cbx:w-full cbx:h-[156px] cbx:sm:h-[172px] cbx:bg-ivory cbx:rounded-xl cbx:border-2 cbx:border-olive cbx:overflow-hidden cbx:shadow-inner">
+            <div class="cbx:pointer-events-none cbx:absolute cbx:left-0 cbx:top-1/2 cbx:-translate-y-1/2 cbx:w-1.5 cbx:h-4 cbx:bg-brass cbx:rounded-r cbx:z-20"></div>
+            <div class="cbx:pointer-events-none cbx:absolute cbx:right-0 cbx:top-1/2 cbx:-translate-y-1/2 cbx:w-1.5 cbx:h-4 cbx:bg-brass cbx:rounded-l cbx:z-20"></div>
+            <div class="reel-drum-overlay cbx:pointer-events-none cbx:absolute cbx:inset-0 cbx:z-10"></div>
+            <div data-reel-strip class="reel-strip cbx:w-full"></div>
           </div>
-          <div class="flex items-center justify-center gap-2 mt-2">
-            <button type="button" data-nudge="-1" class="w-8 h-7 rounded-lg bg-brass hover:bg-brass-hover text-olive-dark flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer" aria-label="Previous product for slot {{ reel_number }}">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5L14 12H2L8 3.5Z"></path></svg>
+          <div class="cbx:flex cbx:items-center cbx:justify-center cbx:gap-2 cbx:mt-2">
+            <button type="button" data-nudge="-1" class="cbx:w-[38px] cbx:h-[34px] cbx:rounded-lg cbx:bg-brass cbx:hover:bg-brass-hover cbx:text-olive-dark cbx:flex cbx:items-center cbx:justify-center cbx:shadow-sm cbx:transition-transform cbx:active:scale-95 cbx:cursor-pointer" aria-label="Previous product for slot {{ reel_number }}">
+              <svg class="cbx:w-[17px] cbx:h-[17px] cbx:fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5L14 12H2L8 3.5Z"></path></svg>
             </button>
-            <button type="button" data-nudge="1" class="w-8 h-7 rounded-lg bg-brass hover:bg-brass-hover text-olive-dark flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer" aria-label="Next product for slot {{ reel_number }}">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5L2 4H14L8 12.5Z"></path></svg>
+            <button type="button" data-nudge="1" class="cbx:w-[38px] cbx:h-[34px] cbx:rounded-lg cbx:bg-brass cbx:hover:bg-brass-hover cbx:text-olive-dark cbx:flex cbx:items-center cbx:justify-center cbx:shadow-sm cbx:transition-transform cbx:active:scale-95 cbx:cursor-pointer" aria-label="Next product for slot {{ reel_number }}">
+              <svg class="cbx:w-[17px] cbx:h-[17px] cbx:fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5L2 4H14L8 12.5Z"></path></svg>
             </button>
           </div>
         </div>
@@ -89,23 +89,23 @@
     </div>
   </section>
 
-  <footer class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
-    <p data-cart-feedback class="text-xs font-medium text-olive min-h-[16px]" aria-live="polite">Includes 3 hand-picked natural pet gifts</p>
-    <button type="button" data-add-cart class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-olive hover:bg-olive-dark disabled:opacity-50 disabled:cursor-not-allowed text-ivory text-sm font-semibold shadow-sm transition-colors cursor-pointer shrink-0">
-      <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
-      <span data-add-cart-label class="tabular-nums">Add To Cart</span>
+  <footer class="cbx:flex cbx:flex-col cbx:sm:flex-row cbx:items-center cbx:justify-between cbx:gap-2.5">
+    <p data-cart-feedback class="cbx:text-xs cbx:font-medium cbx:text-olive cbx:min-h-[16px]" aria-live="polite">Includes 3 hand-picked natural pet gifts</p>
+    <button type="button" data-add-cart class="cbx:inline-flex cbx:items-center cbx:justify-center cbx:gap-2 cbx:px-6 cbx:py-2.5 cbx:rounded-full cbx:bg-olive cbx:hover:bg-olive-dark cbx:disabled:opacity-50 cbx:disabled:cursor-not-allowed cbx:text-ivory cbx:text-sm cbx:font-semibold cbx:shadow-sm cbx:transition-colors cbx:cursor-pointer cbx:shrink-0">
+      <span class="material-symbols-outlined cbx:text-[18px]">shopping_bag</span>
+      <span data-add-cart-label class="cbx:tabular-nums">Add To Cart</span>
     </button>
   </footer>
   <template data-tile-template>
-    <div class="w-full h-[156px] sm:h-[172px] p-2 relative flex items-center justify-center border-b border-stone/60">
-      <img data-tile-image src="" alt="" class="w-full h-full object-cover rounded-lg" loading="lazy">
-      <span class="tabular-nums absolute bottom-3 right-3 bg-parchment/95 border border-stone text-ink text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-        <s data-tile-regular class="text-muted font-medium mr-1"></s><span data-tile-box></span>
+    <div class="cbx:w-full cbx:h-[156px] cbx:sm:h-[172px] cbx:p-2 cbx:relative cbx:flex cbx:items-center cbx:justify-center cbx:border-b cbx:border-stone/60">
+      <img data-tile-image src="" alt="" class="cbx:w-full cbx:h-full cbx:object-cover cbx:rounded-lg" loading="lazy">
+      <span class="cbx:tabular-nums cbx:absolute cbx:bottom-3 cbx:right-3 cbx:bg-parchment/95 cbx:border cbx:border-stone cbx:text-ink cbx:text-[11px] cbx:font-bold cbx:px-2 cbx:py-0.5 cbx:rounded-full cbx:shadow-sm">
+        <s data-tile-regular class="cbx:text-muted cbx:font-medium cbx:mr-1"></s><span data-tile-box></span>
       </span>
     </div>
   </template>
   <template data-empty-template>
-    <div class="w-full h-[156px] sm:h-[172px] p-2 flex items-center justify-center text-xs font-semibold text-muted">Out of stock</div>
+    <div class="cbx:w-full cbx:h-[156px] cbx:sm:h-[172px] cbx:p-2 cbx:flex cbx:items-center cbx:justify-center cbx:text-xs cbx:font-semibold cbx:text-muted">Out of stock</div>
   </template>
 </div>
 

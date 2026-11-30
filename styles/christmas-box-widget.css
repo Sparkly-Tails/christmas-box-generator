@@ -1,7 +1,9 @@
-/* Source for assets/christmas-box.css (built by scripts/build-widget-css.mjs). Tailwind's theme and utilities only,
-   no preflight, so the store's own theme styles are left alone. Tokens are the approved mockup's (code.html). */
-@import "tailwindcss/theme" layer(theme) source(none);
-@import "tailwindcss/utilities" layer(utilities) source(none);
+/* Source for assets/christmas-box.css (built by scripts/build-widget-css.mjs). Tailwind's theme and utilities only (prefixed cbx:,
+   unlayered), no preflight, so the store's own theme styles are left alone. Tokens are the approved mockup's (code.html). */
+/* Not inside a cascade layer: a store theme's unlayered rules (h2/h3 styles, its own .grid) would beat any layered
+   rule whatever its specificity. The cbx: prefix keeps class and variable names from colliding with the theme's. */
+@import "tailwindcss/theme" prefix(cbx) source(none);
+@import "tailwindcss/utilities" source(none);
 @source "../extensions/christmas-box/blocks/christmas-box.liquid";
 @source "../extensions/christmas-box/assets/christmas-box-ui.js";
 @source "../extensions/christmas-box/assets/christmas-box-view.js";
