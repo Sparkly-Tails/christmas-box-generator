@@ -1,0 +1,10 @@
+node_modules
+.next
+.env.local
+*.log
+.DS_Store
+target/
+extensions/*/target/
+
+tsconfig.tsbuildinfo
+.superpowers/

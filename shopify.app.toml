@@ -1,0 +1,18 @@
+# Fill in client_id and the URLs once the app exists in the Shopify Dev Dashboard and Vercel.
+client_id = ""
+name = "christmas-box-generator"
+application_url = "https://christmas-box-generator.vercel.app"
+embedded = true
+
+[access_scopes]
+scopes = "read_products,write_products,read_orders,write_orders,write_cart_transforms,read_metaobjects,write_metaobjects,write_files,read_publications,write_publications"
+use_legacy_install_flow = true
+
+[webhooks]
+api_version = "2026-10"
+
+[auth]
+redirect_urls = [ "https://christmas-box-generator.vercel.app/api/auth/callback" ]
+
+[build]
+automatically_update_urls_on_dev = true
