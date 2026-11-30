@@ -21,6 +21,24 @@
   --color-muted: #6B6E5E;
   --color-brass: #E5B33A;
   --color-brass-hover: #D19F28;
+
+  /* Fixed pixel sizes (Tailwind's defaults are rem): store themes often set html { font-size: 62.5% },
+     which would shrink every rem-based size. These are the mockup's sizes at a 16px root. */
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
 }
 
 .christmas-box .material-symbols-outlined {
@@ -43,7 +61,29 @@
   will-change: transform;
 }
 
-.christmas-box button {
+/* Neutralise the store theme's element styles that the mockup didn't have, without beating the cbx: utilities:
+   no font-size here, so the size classes on buttons and text win. */
+.christmas-box {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+.christmas-box :where(button) {
   border: 0;
-  font: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  min-height: 0;
+  min-width: 0;
+}
+
+.christmas-box :where(h2, p) {
+  margin: 0;
+  letter-spacing: inherit;
+}
+
+.christmas-box :where(h3) {
+  margin-top: 0;
+  font-family: inherit;
+  letter-spacing: inherit;
 }
