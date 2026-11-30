@@ -12,14 +12,11 @@ use_legacy_install_flow = true
 
 [webhooks]
 api_version = "2026-10"
-
-  [[webhooks.subscriptions]]
-  topics = [ "orders/create" ]
-  uri = "/api/webhooks/orders-create"
+# orders/create is registered per shop by scripts/register-order-webhook.mjs:
+# app-specific webhooks are not allowed with use_legacy_install_flow.
 
 [auth]
 redirect_urls = [ "https://christmas-box-generator.vercel.app/api/auth/callback" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
