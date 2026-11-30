@@ -1,0 +1,47 @@
+/* Source for assets/christmas-box.css (built by scripts/build-widget-css.mjs). Tailwind's theme and utilities only,
+   no preflight, so the store's own theme styles are left alone. Tokens are the approved mockup's (code.html). */
+@import "tailwindcss/theme" layer(theme) source(none);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@source "../blocks/christmas-box.liquid";
+@source "../assets/christmas-box-ui.js";
+@source "../assets/christmas-box-view.js";
+
+@theme {
+  --font-display: Lora, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-parchment: #F7F3EA;
+  --color-ivory: #FBF9F4;
+  --color-stone: #DFD7C8;
+  --color-olive: #3E4728;
+  --color-olive-dark: #2C331B;
+  --color-sage: #55A677;
+  --color-ink: #2D331E;
+  --color-muted: #6B6E5E;
+  --color-brass: #E5B33A;
+  --color-brass-hover: #D19F28;
+}
+
+.christmas-box .material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Cylindrical slot drum shading */
+.christmas-box .reel-drum-overlay {
+  background: linear-gradient(to bottom, rgba(44, 51, 27, 0.34) 0%, rgba(44, 51, 27, 0.06) 18%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 65%, rgba(44, 51, 27, 0.06) 82%, rgba(44, 51, 27, 0.34) 100%);
+}
+
+.christmas-box .reel-strip {
+  will-change: transform;
+}
+
+.christmas-box button {
+  border: 0;
+  font: inherit;
+}

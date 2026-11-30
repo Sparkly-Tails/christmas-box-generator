@@ -1,0 +1,122 @@
+{%- comment -%}
+  Christmas Box Generator: a port of the approved mockup (code.html). The box config is published by the app to its
+  app-owned metafield; the JS in christmas-box-ui.js fills the reels from it.
+{%- endcomment -%}
+{%- assign box_config = app.metafields["$app"].box_config.value -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&display=block" rel="stylesheet">
+{{ 'christmas-box.css' | asset_url | stylesheet_tag }}
+
+<div data-christmas-box class="christmas-box font-sans text-ink antialiased w-full max-w-[760px] mx-auto bg-parchment border border-stone rounded-3xl shadow-sm px-5 py-4 sm:px-6 sm:py-5">
+  <script type="application/json" data-christmas-box-config>{{ box_config | json }}</script>
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3.5 mb-3.5 border-b border-stone">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-olive text-ivory shrink-0">
+        <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">redeem</span>
+      </span>
+      <div>
+        <h2 class="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight">Christmas Box Generator</h2>
+        <p class="text-xs text-muted">Choose your pet, spin the 3-reel box, and fine-tune each slot.</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center gap-1 self-start sm:self-center px-2.5 py-1 rounded-full bg-sage/15 text-olive text-[11px] font-semibold">
+      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+      <span>Natural Pet Gifts</span>
+    </span>
+  </header>
+
+  <section aria-label="Pet preferences" class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-end gap-3 sm:gap-4">
+      <div>
+        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">1. Pet</span>
+        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet type">
+          <button type="button" data-choice="petType" data-value="cats" class="choice-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">pets</span><span>Cats</span>
+          </button>
+          <button type="button" data-choice="petType" data-value="dogs" class="choice-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">
+            <span class="material-symbols-outlined text-[15px]">sound_detection_dog_barking</span><span>Dogs</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">2. Size</span>
+        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet size">
+          <button type="button" data-choice="sizeGroup" data-value="small" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">Small</button>
+          <button type="button" data-choice="sizeGroup" data-value="regular" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">Regular</button>
+        </div>
+      </div>
+      <div>
+        <span class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">3. Age</span>
+        <div class="inline-flex p-0.5 rounded-full bg-ivory border border-stone" role="radiogroup" aria-label="Pet age">
+          <button type="button" data-choice="ageGroup" data-value="young" data-young-label class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="true">Kitten</button>
+          <button type="button" data-choice="ageGroup" data-value="adult" class="choice-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer" aria-pressed="false">Adult</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" data-generate class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-olive-dark hover:bg-olive text-ivory text-xs font-semibold shadow-sm transition-colors cursor-pointer shrink-0">
+      <span data-generate-icon class="material-symbols-outlined text-[16px]">autorenew</span>
+      <span data-generate-label>Generate</span>
+    </button>
+  </section>
+
+  <section aria-label="Slot machine product reels" class="bg-olive-dark rounded-2xl p-3.5 sm:p-4 border-2 border-olive shadow-inner mb-4">
+    <div class="flex items-center justify-between text-[11px] text-parchment/80 font-medium mb-2.5 px-1">
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brass inline-block"></span><span>3-Slot Gift Mixer</span></span>
+      <span data-combo-summary class="text-parchment/90">Cats · Small · Kitten</span>
+    </div>
+    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+      {%- for reel_number in (1..3) -%}
+        <div class="flex flex-col items-center" data-reel="{{ reel_number }}">
+          <h3 data-reel-title class="text-xs font-semibold text-ivory text-center leading-tight mb-1.5 min-h-[30px] flex items-end justify-center text-balance"></h3>
+          <div data-reel-window class="relative w-full h-[156px] sm:h-[172px] bg-ivory rounded-xl border-2 border-olive overflow-hidden shadow-inner">
+            <div class="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-4 bg-brass rounded-r z-20"></div>
+            <div class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-4 bg-brass rounded-l z-20"></div>
+            <div class="reel-drum-overlay pointer-events-none absolute inset-0 z-10"></div>
+            <div data-reel-strip class="reel-strip w-full"></div>
+          </div>
+          <div class="flex items-center justify-center gap-2 mt-2">
+            <button type="button" data-nudge="-1" class="w-8 h-7 rounded-lg bg-brass hover:bg-brass-hover text-olive-dark flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer" aria-label="Previous product for slot {{ reel_number }}">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5L14 12H2L8 3.5Z"></path></svg>
+            </button>
+            <button type="button" data-nudge="1" class="w-8 h-7 rounded-lg bg-brass hover:bg-brass-hover text-olive-dark flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer" aria-label="Next product for slot {{ reel_number }}">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5L2 4H14L8 12.5Z"></path></svg>
+            </button>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </section>
+
+  <footer class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+    <p data-cart-feedback class="text-xs font-medium text-olive min-h-[16px]" aria-live="polite">Includes 3 hand-picked natural pet gifts</p>
+    <button type="button" data-add-cart class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-olive hover:bg-olive-dark disabled:opacity-50 disabled:cursor-not-allowed text-ivory text-sm font-semibold shadow-sm transition-colors cursor-pointer shrink-0">
+      <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+      <span data-add-cart-label class="tabular-nums">Add To Cart</span>
+    </button>
+  </footer>
+  <template data-tile-template>
+    <div class="w-full h-[156px] sm:h-[172px] p-2 relative flex items-center justify-center border-b border-stone/60">
+      <img data-tile-image src="" alt="" class="w-full h-full object-cover rounded-lg" loading="lazy">
+      <span class="tabular-nums absolute bottom-3 right-3 bg-parchment/95 border border-stone text-ink text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+        <s data-tile-regular class="text-muted font-medium mr-1"></s><span data-tile-box></span>
+      </span>
+    </div>
+  </template>
+  <template data-empty-template>
+    <div class="w-full h-[156px] sm:h-[172px] p-2 flex items-center justify-center text-xs font-semibold text-muted">Out of stock</div>
+  </template>
+</div>
+
+<script src="{{ 'christmas-box.js' | asset_url }}" defer></script>
+<script src="{{ 'christmas-box-view.js' | asset_url }}" defer></script>
+<script src="{{ 'christmas-box-ui.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Christmas Box Generator",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
