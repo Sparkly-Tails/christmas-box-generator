@@ -8,3 +8,4 @@ extensions/*/target/
 
 tsconfig.tsbuildinfo
 .superpowers/
+.env
