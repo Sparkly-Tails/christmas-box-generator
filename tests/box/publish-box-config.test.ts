@@ -15,7 +15,6 @@ describe('publishBoxConfig', () => {
       return {
         product: { boxAssignments: { jsonValue: [] } },
         currentAppInstallation: { id: 'gid://shopify/AppInstallation/42' },
-        shop: { id: 'gid://shopify/Shop/7' },
       }
     })
 
@@ -30,7 +29,7 @@ describe('publishBoxConfig', () => {
 
     expect(writtenBatches).toHaveLength(1)
     const ownerIds = writtenBatches[0].map((metafield) => metafield.ownerId)
-    expect(ownerIds).toEqual(['gid://shopify/Product/500', 'gid://shopify/AppInstallation/42', 'gid://shopify/Shop/7'])
+    expect(ownerIds).toEqual(['gid://shopify/Product/500', 'gid://shopify/AppInstallation/42'])
     for (const metafield of writtenBatches[0]) {
       expect(metafield).toMatchObject({ namespace: '$app', key: 'box_config', type: 'json' })
     }

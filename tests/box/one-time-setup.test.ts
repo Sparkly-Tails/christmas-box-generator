@@ -3,7 +3,7 @@ import { runOneTimeSetup } from '@/box/one-time-setup'
 import type { RunQuery } from '@/box/box-types'
 
 describe('runOneTimeSetup', () => {
-  it('creates the definitions and no cart transform (box pricing is a discount)', async () => {
+  it('creates the definitions and no cart transform (boxes are priced as bundles)', async () => {
     const queryTexts: string[] = []
     const runQuery = vi.fn(async (queryText: string) => { queryTexts.push(queryText); return { metaobjectDefinitionByType: { id: 'gid://shopify/MetaobjectDefinition/1' } } }) as unknown as RunQuery
     await runOneTimeSetup({ runQuery })

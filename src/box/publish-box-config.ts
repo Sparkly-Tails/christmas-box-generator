@@ -7,7 +7,6 @@ const PUBLISH_INPUTS_QUERY = `#graphql
       boxAssignments: metafield(namespace: "$app", key: "box_assignments") { jsonValue }
     }
     currentAppInstallation { id }
-    shop { id }
   }
 `
 
@@ -22,7 +21,6 @@ const WRITE_CONFIG_MUTATION = `#graphql
 interface PublishInputs {
   product: { boxAssignments: { jsonValue: BoxItem[] } | null } | null
   currentAppInstallation: { id: string }
-  shop: { id: string }
 }
 
 interface WriteResult {
@@ -64,8 +62,6 @@ export async function publishBoxConfig(publishParts: {
     metafields: [
       buildConfigMetafield(publishParts.boxProductId, configJson),
       buildConfigMetafield(publishInputs.currentAppInstallation.id, configJson),
-      // The box discount function reads the config from the shop.
-      buildConfigMetafield(publishInputs.shop.id, configJson),
     ],
   })
   assertNoUserErrors(writeResult)
