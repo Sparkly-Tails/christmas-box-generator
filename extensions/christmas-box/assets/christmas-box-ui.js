@@ -63,9 +63,8 @@ function mountChristmasBox(mountParts) {
 
   async function addBoxToCart() {
     const picks = pickedItems()
-    const cartBody = logic.buildCartAddBody({ boxVariantId: boxConfig.boxVariantId, placeholderVariantIds: boxConfig.placeholderVariantIds || [], pickedItems: picks, boxId: mountParts.makeId() })
     try {
-      await mountParts.postCart(cartBody)
+      await mountParts.postCart(logic.buildCartAddBody({ bundleVariantIds: boxConfig.bundleVariantIds, pickedItems: picks }))
       feedbackElement.textContent = `Added ${describeChoice(boxState)} Box (${picks.map(readItemTitle).join(', ')})!`
       // Store themes don't refresh their cart icon for adds made by other scripts, so show the cart itself.
       mountParts.openCart()
@@ -111,12 +110,11 @@ function mountEveryBox(browserParts) {
     onResize: browserParts.onResize,
     randomNumber: browserParts.randomNumber,
     setTimer: browserParts.setTimer,
-    makeId: browserParts.makeId,
   }))
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { mountChristmasBox }
 } else {
-  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), makeId: () => crypto.randomUUID(), openCart: () => window.location.assign('/cart'), onResize: (resizeCallback) => window.addEventListener('resize', resizeCallback) })
+  mountEveryBox({ documentElement: document, logic: window.christmasBoxLogic, view: window.christmasBoxView, fetchFunction: window.fetch.bind(window), randomNumber: Math.random, setTimer: window.setTimeout.bind(window), openCart: () => window.location.assign('/cart'), onResize: (resizeCallback) => window.addEventListener('resize', resizeCallback) })
 }
