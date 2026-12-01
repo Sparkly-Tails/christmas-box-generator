@@ -31,22 +31,15 @@ function toNumericVariantId(variantGid) {
   return Number(variantGid.replace(VARIANT_GID_PREFIX, ''))
 }
 
-/** The variant a pick is sold as: its own variant, or its reel's placeholder for a custom item (named on the order by Gift). */
-function buildPickLine(pickParts) {
-  const properties = { _box_id: pickParts.boxId, _box_item: pickParts.pickedItem.itemId }
-  if (pickParts.pickedItem.itemKind !== 'custom') return { id: toNumericVariantId(pickParts.pickedItem.itemId), quantity: 1, properties }
-  const placeholderVariantId = pickParts.placeholderVariantIds[pickParts.pickedItem.reelNumber - 1]
-  return { id: toNumericVariantId(placeholderVariantId), quantity: 1, properties: { ...properties, _custom_item_id: pickParts.pickedItem.itemId, Gift: pickParts.pickedItem.title } }
-}
-
 /**
- * One box is four cart lines with the same `_box_id`: the Christmas Box line (bundle SKU and weight) and one line per pick.
- * Only item ids go in; the box discount function prices complete groups from the published config.
+ * A box is one cart line: the Christmas Box bundle variant for the three picks (key = their item ids in reel order).
+ * Shopify prices it and deducts its items' stock. Throws when the admin has not created that box yet.
  */
 function buildCartAddBody(cartParts) {
-  const boxLine = { id: toNumericVariantId(cartParts.boxVariantId), quantity: 1, properties: { _box_id: cartParts.boxId, _box_line: 'box' } }
-  const pickLines = cartParts.pickedItems.map((pickedItem) => buildPickLine({ pickedItem, boxId: cartParts.boxId, placeholderVariantIds: cartParts.placeholderVariantIds }))
-  return { items: [boxLine, ...pickLines] }
+  const comboKey = cartParts.pickedItems.map((pickedItem) => pickedItem.itemId).join('|')
+  const bundleVariantId = (cartParts.bundleVariantIds || {})[comboKey]
+  if (!bundleVariantId) throw new Error('This box is not on sale yet')
+  return { items: [{ id: toNumericVariantId(bundleVariantId), quantity: 1 }] }
 }
 
 function readLiveVariants(productJsonList) {

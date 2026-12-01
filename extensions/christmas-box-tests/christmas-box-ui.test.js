@@ -25,12 +25,12 @@ async function mountWith(items, postedBodies = [], openedCarts = []) {
   const rootElement = browserWindow.document.querySelector('[data-christmas-box]')
   await mountChristmasBox({
     rootElement, logic, view,
-    configJson: JSON.stringify({ boxVariantId: 'gid://shopify/ProductVariant/500', placeholderVariantIds: [], items }),
+    configJson: JSON.stringify({ items, bundleVariantIds: { 'a|b|c': 'gid://shopify/ProductVariant/700' } }),
     fetchJson: async () => ({ variants: [] }),
     postCart: async (cartBody) => { postedBodies.push(cartBody); return {} },
     openCart: () => openedCarts.push('/cart'),
     onResize: () => {},
-    randomNumber: () => 0.5, setTimer: (timerCallback) => timerCallback(), makeId: () => 'box-1',
+    randomNumber: () => 0.5, setTimer: (timerCallback) => timerCallback(),
   })
   return rootElement
 }
@@ -42,7 +42,7 @@ test('mountChristmasBox shows out of stock for an empty reel', async () => {
   assert.equal(rootElement.querySelector('[data-add-cart]').disabled, true)
 })
 
-test('a full box shows the summed box price and adds item ids only', async () => {
+test('a full box shows the summed box price and adds its bundle variant', async () => {
   const postedBodies = []
   const openedCarts = []
   const items = [makeItem({ itemId: 'a', reelNumber: 1, boxPrice: 12 }), makeItem({ itemId: 'b', reelNumber: 2, boxPrice: 14 }), makeItem({ itemId: 'c', reelNumber: 3, boxPrice: 12 })]
@@ -51,8 +51,7 @@ test('a full box shows the summed box price and adds item ids only', async () =>
   assert.equal(rootElement.querySelector('[data-reel="2"] [data-reel-title]').textContent, 'Mouse')
   rootElement.querySelector('[data-add-cart]').click()
   await new Promise((resolve) => setImmediate(resolve))
-  assert.deepEqual(postedBodies[0].items.map((cartItem) => cartItem.properties._box_item ?? cartItem.properties._box_line), ['box', 'a', 'b', 'c'])
-  assert.ok(postedBodies[0].items.every((cartItem) => cartItem.properties._box_id === 'box-1'))
+  assert.deepEqual(postedBodies[0], { items: [{ id: 700, quantity: 1 }] })
   assert.deepEqual(openedCarts, ['/cart'])
 })
 

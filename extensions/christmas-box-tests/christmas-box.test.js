@@ -66,19 +66,14 @@ test('stepIndex wraps from last to first', () => {
   assert.equal(stepIndex({ itemCount: 3, currentIndex: 0, direction: -1 }), 2)
 })
 
-test('buildCartAddBody adds the box line and one line per pick, grouped by box id, ids only', () => {
-  const pickedItems = [
-    { itemId: 'gid://shopify/ProductVariant/11', itemKind: 'shopify', reelNumber: 1, title: 'Buzz Bee' },
-    { itemId: 'gid://shopify/ProductVariant/12', itemKind: 'shopify', reelNumber: 2, title: 'Catnip' },
-    { itemId: 'gid://shopify/Metaobject/7', itemKind: 'custom', reelNumber: 3, title: 'Felt Robin' },
-  ]
-  const cartBody = buildCartAddBody({ boxVariantId: 'gid://shopify/ProductVariant/500', placeholderVariantIds: ['gid://shopify/ProductVariant/901', 'gid://shopify/ProductVariant/902', 'gid://shopify/ProductVariant/903'], pickedItems, boxId: 'box-1' })
-  assert.deepEqual(cartBody.items, [
-    { id: 500, quantity: 1, properties: { _box_id: 'box-1', _box_line: 'box' } },
-    { id: 11, quantity: 1, properties: { _box_id: 'box-1', _box_item: 'gid://shopify/ProductVariant/11' } },
-    { id: 12, quantity: 1, properties: { _box_id: 'box-1', _box_item: 'gid://shopify/ProductVariant/12' } },
-    { id: 903, quantity: 1, properties: { _box_id: 'box-1', _box_item: 'gid://shopify/Metaobject/7', _custom_item_id: 'gid://shopify/Metaobject/7', Gift: 'Felt Robin' } },
-  ])
+test('buildCartAddBody adds the one bundle variant for the three picks', () => {
+  const pickedItems = [{ itemId: 'gid://shopify/ProductVariant/11' }, { itemId: 'gid://shopify/ProductVariant/12' }, { itemId: 'gid://shopify/Metaobject/7' }]
+  const bundleVariantIds = { 'gid://shopify/ProductVariant/11|gid://shopify/ProductVariant/12|gid://shopify/Metaobject/7': 'gid://shopify/ProductVariant/700' }
+  assert.deepEqual(buildCartAddBody({ bundleVariantIds, pickedItems }), { items: [{ id: 700, quantity: 1 }] })
+})
+
+test('buildCartAddBody refuses a box the admin has not created', () => {
+  assert.throws(() => buildCartAddBody({ bundleVariantIds: {}, pickedItems: [{ itemId: 'a' }] }), /not on sale/)
 })
 
 test('formatPounds shows two decimals', () => {

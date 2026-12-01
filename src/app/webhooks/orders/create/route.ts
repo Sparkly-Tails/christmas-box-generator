@@ -6,7 +6,7 @@ import { republishBox } from '@/box/republish-box'
 import { readBoxSetup } from '@/box/box-setup'
 import type { RunQuery } from '@/box/box-types'
 
-type OrderPayload = { admin_graphql_api_id: string; tags: string; line_items: { quantity: number; properties: { name: string; value: string }[] }[] }
+type OrderPayload = { admin_graphql_api_id: string; tags: string }
 
 /** Lowers custom item stock for a new order. A failure answers 500, so Shopify delivers the order again; a tagged order is skipped. */
 export async function POST(request: Request) {
@@ -21,7 +21,6 @@ export async function POST(request: Request) {
       const stockResult = await applyOrderStock({
         orderId: orderPayload.admin_graphql_api_id,
         orderTags: orderPayload.tags.split(',').map((orderTag) => orderTag.trim()),
-        lineItems: orderPayload.line_items,
         runQuery,
         changeCustomStock: (stockChange) => changeCustomStock({ runQuery, ...stockChange }),
         publishBoxConfig: async () => boxSetup && republishBox(runQuery, boxSetup),
