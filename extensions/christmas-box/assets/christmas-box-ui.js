@@ -63,7 +63,7 @@ function mountChristmasBox(mountParts) {
 
   async function addBoxToCart() {
     const picks = pickedItems()
-    const cartBody = logic.buildCartAddBody({ boxVariantId: boxConfig.boxVariantId, pickedIds: picks.map((pickedItem) => pickedItem.itemId), boxId: mountParts.makeId() })
+    const cartBody = logic.buildCartAddBody({ boxVariantId: boxConfig.boxVariantId, placeholderVariantIds: boxConfig.placeholderVariantIds || [], pickedItems: picks, boxId: mountParts.makeId() })
     try {
       await mountParts.postCart(cartBody)
       feedbackElement.textContent = `Added ${describeChoice(boxState)} Box (${picks.map(readItemTitle).join(', ')})!`

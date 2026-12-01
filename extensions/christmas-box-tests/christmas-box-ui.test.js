@@ -51,7 +51,8 @@ test('a full box shows the summed box price and adds item ids only', async () =>
   assert.equal(rootElement.querySelector('[data-reel="2"] [data-reel-title]').textContent, 'Mouse')
   rootElement.querySelector('[data-add-cart]').click()
   await new Promise((resolve) => setImmediate(resolve))
-  assert.deepEqual(postedBodies[0].items[0].properties, { _box_id: 'box-1', _pick_1: 'a', _pick_2: 'b', _pick_3: 'c' })
+  assert.deepEqual(postedBodies[0].items.map((cartItem) => cartItem.properties._box_item ?? cartItem.properties._box_line), ['box', 'a', 'b', 'c'])
+  assert.ok(postedBodies[0].items.every((cartItem) => cartItem.properties._box_id === 'box-1'))
   assert.deepEqual(openedCarts, ['/cart'])
 })
 
