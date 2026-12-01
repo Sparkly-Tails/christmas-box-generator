@@ -1,5 +1,5 @@
 import { readBoxSetup } from '@/box/box-setup'
-import { ensureCartTransform, type CartTransformStatus } from '@/box/cart-transform'
+import { ensureBoxDiscount, raisePlaceholderPrices, type BoxDiscountStatus } from '@/box/box-discount'
 import { listBoxItemsAction, deleteBoxItemAction, setUpBoxAction } from '@/box/box-actions'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
@@ -56,7 +56,9 @@ function ItemsTable({ boxItems }: { boxItems: BoxItem[] }) {
 export default async function HomePage() {
   const boxSetup = await readBoxSetup({ runQuery: shopifyQuery as RunQuery })
   const boxItems = boxSetup ? await listBoxItemsAction() : []
-  const cartTransform: CartTransformStatus = boxSetup ? await ensureCartTransform({ runQuery: shopifyQuery as RunQuery }) : { isActive: true, problem: '', functions: [], activeFunctionIds: [] }
+  const runQuery = shopifyQuery as RunQuery
+  if (boxSetup) await raisePlaceholderPrices({ runQuery, placeholderVariantIds: boxSetup.placeholderVariantIds })
+  const boxDiscount: BoxDiscountStatus = boxSetup ? await ensureBoxDiscount({ runQuery, nowIso: new Date().toISOString() }) : { isActive: true, problem: '' }
   return (
     <main className="p-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -68,8 +70,8 @@ export default async function HomePage() {
           </div>
         )}
       </div>
-      {boxSetup && <p className="mb-2 text-xs text-muted">Box price function: {cartTransform.isActive ? 'on' : 'off'} · deployed: {cartTransform.functions.join(', ') || 'none'} · active: {cartTransform.activeFunctionIds.join(', ') || 'none'}</p>}
-      {!cartTransform.isActive && <p className="mb-4 text-sm text-red-600">The box price function could not be switched on, so boxes show the £999 fallback price in the cart. Shopify said: {cartTransform.problem}</p>}
+      {boxSetup && <p className="mb-2 text-xs text-muted">Box price discount: {boxDiscount.isActive ? 'on' : 'off'}</p>}
+      {!boxDiscount.isActive && <p className="mb-4 text-sm text-red-600">The Christmas Box price discount could not be set up, so boxes show full prices in the cart. Shopify said: {boxDiscount.problem}</p>}
       {boxSetup ? <ItemsTable boxItems={boxItems} /> : <SetupPanel />}
     </main>
   )

@@ -64,7 +64,7 @@ export function buildPlaceholderProductInput() {
     title: 'Custom gift item',
     status: 'ACTIVE',
     productOptions: [{ name: 'Reel', values: reelNames.map((reelName) => ({ name: reelName })) }],
-    variants: reelNames.map((reelName) => buildVariantInput({ optionName: 'Reel', optionValue: reelName, price: '0.00', sku: '', weightGrams: 0 })),
+    variants: reelNames.map((reelName) => buildVariantInput({ optionName: 'Reel', optionValue: reelName, price: '999.00', sku: '', weightGrams: 0 })),
   }
 }
 
