@@ -25,6 +25,7 @@ describe('publishBoxConfig', () => {
       placeholderVariantIds: ['gid://shopify/ProductVariant/901', 'gid://shopify/ProductVariant/902', 'gid://shopify/ProductVariant/903'],
       runQuery: runQuery as unknown as RunQuery,
       listCustomItems: async () => [],
+      syncBundles: async () => ({ 'a|b|c': 'gid://shopify/ProductVariant/700' }),
     })
 
     expect(writtenBatches).toHaveLength(1)
@@ -34,5 +35,6 @@ describe('publishBoxConfig', () => {
       expect(metafield).toMatchObject({ namespace: '$app', key: 'box_config', type: 'json' })
     }
     expect(writtenBatches[0][0].value).toBe(writtenBatches[0][1].value)
+    expect(JSON.parse(writtenBatches[0][0].value).bundleVariantIds).toEqual({ 'a|b|c': 'gid://shopify/ProductVariant/700' })
   })
 })

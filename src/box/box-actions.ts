@@ -3,7 +3,7 @@
 import { ensureBoxProducts, readBoxSetup, type BoxSetup } from '@/box/box-setup'
 import { listBoxItems, deleteBoxItem } from '@/box/box-items'
 import { listCustomItems } from '@/box/custom-items'
-import { publishBoxConfig } from '@/box/publish-box-config'
+import { republishBox } from '@/box/republish-box'
 import { runOneTimeSetup } from '@/box/one-time-setup'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
@@ -37,6 +37,13 @@ async function requireBoxSetup(runQuery: RunQuery): Promise<BoxSetup> {
   return boxSetup
 }
 
+/** The admin's "Update boxes" button: rebuilds the bundle variants without editing an item. */
+export async function rebuildBoxesAction(): Promise<void> {
+  const runQuery = shopifyQuery as RunQuery
+  await republishBox(runQuery, await requireBoxSetup(runQuery))
+  revalidatePath('/')
+}
+
 export async function listBoxItemsAction(): Promise<BoxItem[]> {
   const runQuery = shopifyQuery as RunQuery
   const boxSetup = await requireBoxSetup(runQuery)
@@ -46,7 +53,7 @@ export async function listBoxItemsAction(): Promise<BoxItem[]> {
 export async function deleteBoxItemAction(itemId: string): Promise<void> {
   const runQuery = shopifyQuery as RunQuery
   const boxSetup = await requireBoxSetup(runQuery)
-  const republish = () => publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) })
+  const republish = () => republishBox(runQuery, boxSetup)
   await deleteBoxItem({ runQuery, boxProductId: boxSetup.boxProductId, itemId, republish })
   revalidatePath('/')
 }
@@ -84,7 +91,7 @@ export async function saveBoxItemAction(_previousState: SaveItemState, formData:
   const runQuery = shopifyQuery as RunQuery
   const boxSetup = await requireBoxSetup(runQuery)
   await saveItemByKind({ runQuery, boxSetup, fields, imageEntry: formData.get('imageFile') })
-  await publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) })
+  await republishBox(runQuery, boxSetup)
   revalidatePath('/')
   // The form navigates home itself (router.push, as dev's TierDiscountForm does): a server redirect made the admin
   // iframe reload / without its ID token, and the proxy answered 403.

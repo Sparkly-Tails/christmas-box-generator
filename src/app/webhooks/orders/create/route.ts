@@ -1,8 +1,8 @@
 import { handleWebhook } from '@/lib/webhookHandler'
 import { shopifyQuery } from '@/lib/shopify-client'
 import { applyOrderStock } from '@/box/order-stock'
-import { changeCustomStock, listCustomItems } from '@/box/custom-items'
-import { publishBoxConfig } from '@/box/publish-box-config'
+import { changeCustomStock } from '@/box/custom-items'
+import { republishBox } from '@/box/republish-box'
 import { readBoxSetup } from '@/box/box-setup'
 import type { RunQuery } from '@/box/box-types'
 
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
         lineItems: orderPayload.line_items,
         runQuery,
         changeCustomStock: (stockChange) => changeCustomStock({ runQuery, ...stockChange }),
-        publishBoxConfig: async () => boxSetup && publishBoxConfig({ ...boxSetup, runQuery, listCustomItems: () => listCustomItems({ runQuery }) }),
+        publishBoxConfig: async () => boxSetup && republishBox(runQuery, boxSetup),
       })
       console.log(`Received orders/create for ${shop}: ${stockResult}`)
     },

@@ -46,16 +46,19 @@ export async function publishBoxConfig(publishParts: {
   placeholderVariantIds: string[]
   runQuery: RunQuery
   listCustomItems: () => Promise<BoxItem[]>
+  /** Brings the bundle variants in step with the items and returns combination key → variant id. */
+  syncBundles: (items: BoxItem[]) => Promise<Record<string, string>>
 }): Promise<BoxConfig> {
   const publishInputs = await publishParts.runQuery<PublishInputs>(PUBLISH_INPUTS_QUERY, {
     boxProductId: publishParts.boxProductId,
   })
-  const boxConfig = buildBoxConfig({
+  const reelConfig = buildBoxConfig({
     shopifyItems: publishInputs.product?.boxAssignments?.jsonValue ?? [],
     customItems: await publishParts.listCustomItems(),
     boxVariantId: publishParts.boxVariantId,
     placeholderVariantIds: publishParts.placeholderVariantIds,
   })
+  const boxConfig = { ...reelConfig, bundleVariantIds: await publishParts.syncBundles(reelConfig.items) }
   const configJson = JSON.stringify(boxConfig)
   const writeResult = await publishParts.runQuery<WriteResult>(WRITE_CONFIG_MUTATION, {
     metafields: [
