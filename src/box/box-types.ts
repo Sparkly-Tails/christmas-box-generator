@@ -27,6 +27,8 @@ export interface BoxConfig {
   boxVariantId: string
   placeholderVariantIds: string[]
   items: BoxItem[]
+  /** Combination key (the three item IDs joined with "|", reel order) → its Christmas Box bundle variant. */
+  bundleVariantIds?: Record<string, string>
 }
 
 export type RunQuery = <ResultShape>(queryText: string, queryVariables?: Record<string, unknown>) => Promise<ResultShape>

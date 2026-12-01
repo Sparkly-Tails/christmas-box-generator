@@ -1,6 +1,7 @@
 import { readBoxSetup } from '@/box/box-setup'
 import { ensureBoxDiscount, raisePlaceholderPrices, type BoxDiscountStatus } from '@/box/box-discount'
-import { listBoxItemsAction, deleteBoxItemAction, setUpBoxAction } from '@/box/box-actions'
+import { listBoxItemsAction, deleteBoxItemAction, setUpBoxAction, rebuildBoxesAction } from '@/box/box-actions'
+import { listBoxCombinations, BUNDLE_VARIANT_LIMIT } from '@/box/box-combinations'
 import { shopifyQuery } from '@/lib/shopify-client'
 import type { BoxItem, RunQuery } from '@/box/box-types'
 import Link from 'next/link'
@@ -42,6 +43,18 @@ function ItemRow({ boxItem }: { boxItem: BoxItem }) {
   )
 }
 
+/** How many boxes (bundle variants) the in-stock items make, against Shopify's per-product limit. */
+function BoxCount({ boxItems }: { boxItems: BoxItem[] }) {
+  const sellableItems = boxItems.filter((boxItem) => boxItem.itemKind === 'shopify' || (boxItem.stockCount ?? 0) > 0)
+  const boxCount = listBoxCombinations(sellableItems).length
+  return (
+    <form action={rebuildBoxesAction} className="mb-4 flex items-center gap-3 text-xs text-muted">
+      <span className={boxCount > BUNDLE_VARIANT_LIMIT ? 'text-red-600 font-semibold' : ''}>Boxes for sale: {boxCount} of {BUNDLE_VARIANT_LIMIT} allowed</span>
+      <button type="submit" className="border px-2 py-1 rounded">Update boxes</button>
+    </form>
+  )
+}
+
 function ItemsTable({ boxItems }: { boxItems: BoxItem[] }) {
   if (boxItems.length === 0) return <p className="text-sm text-muted">No products on the reels yet. Add a Shopify product or a custom product to start.</p>
   const sortedItems = [...boxItems].sort((leftItem, rightItem) => leftItem.petType.localeCompare(rightItem.petType) || leftItem.reelNumber - rightItem.reelNumber)
@@ -72,6 +85,7 @@ export default async function HomePage() {
       </div>
       {boxSetup && <p className="mb-2 text-xs text-muted">Box price discount: {boxDiscount.isActive ? 'on' : 'off'}</p>}
       {!boxDiscount.isActive && <p className="mb-4 text-sm text-red-600">The Christmas Box price discount could not be set up, so boxes show full prices in the cart. Shopify said: {boxDiscount.problem}</p>}
+      {boxSetup && <BoxCount boxItems={boxItems} />}
       {boxSetup ? <ItemsTable boxItems={boxItems} /> : <SetupPanel />}
     </main>
   )
