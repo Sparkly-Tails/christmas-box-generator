@@ -37,10 +37,6 @@ export const SETUP_MUTATIONS: { queryText: string; queryVariables: Record<string
     queryText: 'mutation BoxMetafieldDefinition($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { userErrors { message } } }',
     queryVariables: { definition },
   })),
-  {
-    queryText: 'mutation ActivateBoxTransform { cartTransformCreate(functionHandle: "christmas-box-transform", blockOnFailure: false) { userErrors { message } } }',
-    queryVariables: {},
-  },
 ]
 
 const DEFINITION_ID_QUERY = 'query BoxItemDefinitionId { metaobjectDefinitionByType(type: "$app:christmas_box_item") { id } }'
