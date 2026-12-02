@@ -53,6 +53,8 @@ describe('syncBoxBundles', () => {
     expect(shop.findCall('productVariantRelationshipBulkUpdate')?.queryVariables.input).toEqual([{
       parentProductVariantId: 'gid://shopify/ProductVariant/new0',
       productVariantRelationshipsToCreate: ['gid://shopify/ProductVariant/11', 'gid://shopify/ProductVariant/12', PLACEHOLDERS[2]].map((componentId) => ({ id: componentId, quantity: 1 })),
+      // Without FIXED, Shopify may price the box at its items' sum, including the £999 placeholder.
+      priceInput: { calculation: 'FIXED', price: '11.00' },
     }])
     // The old £999 variant is removed once a bundle exists.
     expect(shop.findCall('productVariantsBulkDelete')?.queryVariables.variantsIds).toEqual(['gid://shopify/ProductVariant/500'])
