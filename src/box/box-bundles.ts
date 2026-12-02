@@ -80,6 +80,8 @@ async function createBundles(createParts: { runQuery: RunQuery; boxProductId: st
     const linkInput = combinationChunk.map((combination) => ({
       parentProductVariantId: variantIdByTitle.get(combination.title) as string,
       productVariantRelationshipsToCreate: combination.itemIds.map((itemId) => ({ id: createParts.componentIds.get(itemId) as string, quantity: 1 })),
+      // Linking components sets the bundle price; FIXED keeps the box price instead of the items' sum (£999 placeholders).
+      priceInput: { calculation: 'FIXED', price: combination.price },
     }))
     const linkResult = await createParts.runQuery<{ productVariantRelationshipBulkUpdate: { userErrors: UserErrors } }>(LINK_MUTATION, { input: linkInput })
     assertNoUserErrors(linkResult.productVariantRelationshipBulkUpdate.userErrors, 'Linking box bundle items')
